@@ -353,7 +353,7 @@ void eval_bar_draw(){
 	//eval_val=(eval_val/3.0f);
 
 	float barprop;// tra -1 e +1, indica quanto verso un lato va la riga
-	if(fabs(eval_val)>1000.0f)//se è matto praticamente (capisco come gestirlo poi) !!!
+	if(fabs(eval_val)>100000.0f)//se è matto praticamente (capisco come gestirlo poi) !!!
 		barprop = (eval_val > 0)? 1.0f:-1.0f;
 	else 
 		barprop = tanh(eval_val / k);
