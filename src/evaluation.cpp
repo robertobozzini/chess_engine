@@ -4,6 +4,9 @@
 #include "board_features.h"
 #include "menu_main.h"
 #include <string>
+#include <math.h>
+#include <sstream>
+#include <iomanip>
 
 float eval_val = 0.0f;
 std::atomic<float> target_eval_val{0.0f};
@@ -313,6 +316,11 @@ float evaluate_pos(Position& state){
 	int home_b = __builtin_popcountll((state.pieces[0][KNIGHT] | state.pieces[0][BISHOP]) & HOME_B);
 	ris -= 0.10f * (home_w - home_b) * (float)npieces / (float)max_npieces;
 
+	//ora devo fare che differenza a inizio game vale MENO di a fine game:
+	//moltiplico per 2-(npieces)/maxnpieces
+	ris*=(2.0f-((float)npieces/(float)max_npieces));//magari così: a inizio game vale 1, a fine game tende verso 2. 
+	//-> se sei in vantaggio cerchi di scambiare
+
 	return ris;
 }
 
@@ -337,7 +345,9 @@ void eval_bar_draw(){
 	
 	if(fabs(target_eval_val - eval_val) < 0.05f)
 		eval_val = target_eval_val;
-	
+
+	//eval_val=(eval_val/3.0f);
+
 	float barprop;// tra -1 e +1, indica quanto verso un lato va la riga
 	if(fabs(eval_val)>1000.0f)//se è matto praticamente (capisco come gestirlo poi) !!!
 		barprop = (eval_val > 0)? 1.0f:-1.0f;
@@ -359,7 +369,27 @@ void eval_bar_draw(){
 	// //ora disegno il numero stesso: target_eval_val
 	// char buffer[32]; // Buffer pre-allocato
 	// float val=target_eval_val;
+	float posx,posy;
+	posx = barpos.x + barwidth/2.0f;
+	posy = barpos.y + barheight/2.0f;
+	int size = 15;
+	float showval = target_eval_val/3.0f;
+	showval = roundf(showval * 100.0f) / 100.0f;
+	posy-=(float)size/2.0f;
+
+	std::ostringstream oss;
+	oss << showval; // Es: 3.00f -> "3", 2.50f -> "2.5", 3.14f -> "3.14"
+	std::string text = oss.str();
+	if(fabs(target_eval_val)>1000.0f){
+		text = "M";
+	}
 	
-	// DrawText(std::to_string(val).c_srt(),)
+
+	posx -= (float)MeasureText(text.c_str(), size)/2.0f;
+	//devo togliere grandezza del testo.
+
+	//devo sistemare il numero di cifre significative
+	
+	DrawText(text.c_str(), posx, posy, size, BLACK);
 	
 }

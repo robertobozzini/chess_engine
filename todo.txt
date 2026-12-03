@@ -6,19 +6,17 @@ menu:
 
 game:
 
+
     ricontrollo architettura / testo per bug
 
     faccio in modo che exe funzioni sia da dentro src sia da fuori (?se si puo, per vers. finale sempre da fuori)
 
-    fare che svantaggia leggermente doppie piedine
-
-    fare che punteggio è relativo: diff. di punteggio a inizio game vale meno di a fine game
-
-    fare che piu verso endgame avvantaggia re ad andare verso re nemico se sta vincendo
+    fare che piu verso endgame avvantaggia re ad andare verso re nemico se sta vincendo (e cerca di far andare il re nemico verso i bordi)
+    e viceversa
 
     inserisco vantaggio per piu mosse fattibili (tipo 0.01*nmoss)
 
-    eval_bar: metto numero effettivo in mezzo
+    eval bar è sbilanciata: o si muove troppo per posizioni ecc, o si muove troppo poco per cattura di pezzi in piu.
 
     metto conteggio pezzi generale in game: array[2][6]: per ogni colore quanti e quali pezzi hanno catturato
 

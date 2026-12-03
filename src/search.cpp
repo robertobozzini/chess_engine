@@ -143,6 +143,7 @@ void eval_asyinc(Position& state){
 std::atomic<bool> bot_ready;
 std::atomic<int> bot_gen;
 Move bot_move;
+const int max_npieces=32;
 
 void do_best_move(const Position& state,const Legality& leg, std::vector<Position>&hist, int id){
 	//auto t0 = std::chrono::steady_clock::now();
@@ -162,8 +163,9 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 
 	std::vector<Move>eq_moves;
 	//to make some random moves
-
-	const float eps = 0.10f;
+	int npieces = __builtin_popcountll(state.all);
+	const float eps = 0.10f*(2-((float)npieces/(float)max_npieces)) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
+	
 	for(Move& move: bot_moves){
 		if(id != search_gen)
 			return;
