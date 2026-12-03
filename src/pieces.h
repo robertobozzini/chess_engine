@@ -19,6 +19,9 @@ void att_tables_init(void);
 
 extern uint64_t between[64][64], line[64][64];
 
+uint64_t bishop_attacks(const uint64_t &occ, int sq);
+uint64_t rook_attacks(const uint64_t& occ, int sq);
+
 struct Legality { 
     int ksq; 
     uint64_t checkers, pinned, check_mask; 

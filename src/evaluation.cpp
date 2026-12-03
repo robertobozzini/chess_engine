@@ -11,6 +11,7 @@
 float eval_val = 0.0f;
 std::atomic<float> target_eval_val{0.0f};
 float eval_speed = 5.0f;
+float gamestate_val = 0.85f;
 
 void gen_moves(const Position& state, const Legality& L, std::vector<Move>& moves){
 	bool turn = state.w_to_move;
@@ -93,6 +94,34 @@ int check_endgame(const Legality& L, const std::vector<Move>& moves, const std::
 	return NO_ENDG;
 
 }
+
+static float mobility(const Position& s, bool c){//number of pseudo-legal moves for important pieces
+	const uint64_t free = ~s.occ[c];
+	int nb = 0, r = 0, q=0;
+	
+	for(uint64_t b = s.pieces[c][KNIGHT]; b;) 
+		nb += __builtin_popcountll(knight_att[pop_lsb(b)] & free);
+	
+	for(uint64_t b = s.pieces[c][BISHOP]; b;) 
+		nb += __builtin_popcountll(bishop_attacks(s.all, pop_lsb(b)) & free);
+	
+	for(uint64_t b = s.pieces[c][ROOK]; b;)
+		r += __builtin_popcountll(rook_attacks(s.all, pop_lsb(b)) & free);
+
+	for(uint64_t b = s.pieces[c][QUEEN]; b;){
+		int sq = pop_lsb(b);
+		q += __builtin_popcountll(rook_attacks(s.all, sq) & free);
+		q += __builtin_popcountll(bishop_attacks(s.all, sq) & free);
+	}
+	const float nb_mval = 0.03, r_mval = 0.02f, q_mval = 0.02f;
+
+	return nb_mval*nb + r_mval*r + q_mval*q;
+}
+
+float mobility_diff(const Position& s){ 
+	return mobility(s, 1) - mobility(s, 0); 
+}
+
 
 enum GAME_STAGE: int{
     MID_GAME, END_GAME
@@ -224,7 +253,7 @@ std::array<std::array<Mtx8x8,2>,6>pos_mtx;//da gestire anche conversione mid gam
 
 static float fast_mg[2][6][64], fast_eg[2][6][64];//[colore][pezzo][casa]: valore pezzo + tabella, gia' col segno (bianco +, nero -)
 static void fast_init(void){
-	const float POS_W = 1.0f;//peso della posizione (prova 0.8)
+	const float POS_W = 0.5f;//peso della posizione (prova 0.8)
 	for(int c=0;c<2;c++) for(int p=PAWN;p<=KING;p++) for(int sq=0;sq<64;sq++){
 		Vector2 pos = sq_to_coord(sq);
 		if(c==0) pos.y = 7 - pos.y;//nero: specchio verticale
@@ -274,17 +303,6 @@ void mtx_init(void){
 
 int max_npieces = 32;
 
-// float pos_value(int npieces, float mid_game, float end_game){//media pesata
-
-// 	float start_weight = (float)npieces;
-// 	float end_weight = ((float)max_npieces - (float)npieces);
-// 	float tot_weight = (float)max_npieces;//magari faccio in base a record.size
-	
-// 	return ((mid_game)*start_weight + (end_game)*end_weight)/tot_weight;
-// }
-
-float moves_value = 0.05f;
-
 float evaluate_pos(Position& state){
 	float mg = 0.0f, eg = 0.0f;
 	for(int c=0;c<2;c++){
@@ -303,8 +321,8 @@ float evaluate_pos(Position& state){
 	//uint64_t coloumn=between[A1][H1];//svantaggia doppie pedine
 	//cout<<"prima di svantaggio: "<<ris;
 	for(int i=0;i<7;i++){
-		ris+=(__builtin_popcountll(state.pieces[0][PAWN]&(between[i][i+56]))-1)*0.10f;
-		ris-=(__builtin_popcountll(state.pieces[1][PAWN]&(between[i][i+56]))-1)*0.10f;
+		ris+=((float)std::max(0,__builtin_popcountll(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
+		ris-=((float)std::max(0, __builtin_popcountll(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
 	}
 	//cout<<" dopo svantaggio: "<<ris<<endl;
 
@@ -318,7 +336,10 @@ float evaluate_pos(Position& state){
 
 	//ora devo fare che differenza a inizio game vale MENO di a fine game:
 	//moltiplico per 2-(npieces)/maxnpieces
-	ris*=(2.0f-((float)npieces/(float)max_npieces));//magari così: a inizio game vale 1, a fine game tende verso 2. 
+	ris+=mobility_diff(state);
+
+	
+	ris*=(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val);//magari così: a inizio game vale 1, a fine game tende verso 2. 
 	//-> se sei in vantaggio cerchi di scambiare
 
 	return ris;
@@ -335,7 +356,7 @@ float move_pst_gain(const Move& m, bool white){//quanto la mossa migliora la tab
 
 void eval_bar_draw(){
 	
-	float k = 8;
+	float k = 10.0f;
 
 	
 	float barheight = chessboardsize;
@@ -373,7 +394,7 @@ void eval_bar_draw(){
 	posx = barpos.x + barwidth/2.0f;
 	posy = barpos.y + barheight/2.0f;
 	int size = 15;
-	float showval = target_eval_val/3.0f;
+	float showval = target_eval_val;//3.0f;
 	showval = roundf(showval * 100.0f) / 100.0f;
 	posy-=(float)size/2.0f;
 

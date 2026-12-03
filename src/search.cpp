@@ -164,7 +164,8 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 	std::vector<Move>eq_moves;
 	//to make some random moves
 	int npieces = __builtin_popcountll(state.all);
-	const float eps = 0.10f*(2-((float)npieces/(float)max_npieces)) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
+	
+	const float eps = 0.10f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
 	
 	for(Move& move: bot_moves){
 		if(id != search_gen)
