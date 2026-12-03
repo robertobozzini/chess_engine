@@ -3,7 +3,7 @@
 #include "pieces.h"
 #include "board_features.h"
 #include "menu_main.h"
-
+#include <string>
 
 float eval_val = 0.0f;
 std::atomic<float> target_eval_val{0.0f};
@@ -297,9 +297,18 @@ float evaluate_pos(Position& state){
 	int npieces = __builtin_popcountll(state.all);
 	float ris = (mg*(float)npieces + eg*(float)(max_npieces - npieces)) / (float)max_npieces;//media pesata una volta sola
 
+	//uint64_t coloumn=between[A1][H1];//svantaggia doppie pedine
+	//cout<<"prima di svantaggio: "<<ris;
+	for(int i=0;i<7;i++){
+		ris+=(__builtin_popcountll(state.pieces[0][PAWN]&(between[i][i+56]))-1)*0.10f;
+		ris-=(__builtin_popcountll(state.pieces[1][PAWN]&(between[i][i+56]))-1)*0.10f;
+	}
+	//cout<<" dopo svantaggio: "<<ris<<endl;
+
 	//sviluppo: ogni cavallo/alfiere ancora a casa costa 0.10, sfuma verso il finale
 	const uint64_t HOME_W = (1ULL<<1)|(1ULL<<2)|(1ULL<<5)|(1ULL<<6);//b1 c1 f1 g1
 	const uint64_t HOME_B = (1ULL<<57)|(1ULL<<58)|(1ULL<<61)|(1ULL<<62);//b8 c8 f8 g8
+
 	int home_w = __builtin_popcountll((state.pieces[1][KNIGHT] | state.pieces[1][BISHOP]) & HOME_W);
 	int home_b = __builtin_popcountll((state.pieces[0][KNIGHT] | state.pieces[0][BISHOP]) & HOME_B);
 	ris -= 0.10f * (home_w - home_b) * (float)npieces / (float)max_npieces;
@@ -346,5 +355,11 @@ void eval_bar_draw(){
 	DrawRectangle(barpos.x, barpos.y, barwidth, barheight, DARKGRAY);
 	
 	if(pixelsplit != 0)DrawRectangle(barpos.x, barpos.y + whiteheight, barwidth, pixelsplit*barheight, WHITE);
+
+	// //ora disegno il numero stesso: target_eval_val
+	// char buffer[32]; // Buffer pre-allocato
+	// float val=target_eval_val;
+	
+	// DrawText(std::to_string(val).c_srt(),)
 	
 }

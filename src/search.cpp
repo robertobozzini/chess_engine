@@ -163,7 +163,7 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 	std::vector<Move>eq_moves;
 	//to make some random moves
 
-	const float eps = 0.01f;
+	const float eps = 0.10f;
 	for(Move& move: bot_moves){
 		if(id != search_gen)
 			return;

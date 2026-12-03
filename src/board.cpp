@@ -359,7 +359,7 @@ void board_draw(void){
 			else 
 				row = orow;
 			
-			if(( col + orow )%2==1){
+			if(( col + row )%2==1){
 				int top=corner.y+row*squaresize;
 				int left=corner.x+col*squaresize;
 				DrawRectangle(left, top, squaresize, squaresize, DARKBROWN);
