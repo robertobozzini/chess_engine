@@ -320,7 +320,7 @@ float evaluate_pos(Position& state){
 
 	//uint64_t coloumn=between[A1][H1];//svantaggia doppie pedine
 	//cout<<"prima di svantaggio: "<<ris;
-	for(int i=0;i<7;i++){
+	for(int i=0;i<8;i++){
 		ris+=((float)std::max(0,__builtin_popcountll(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
 		ris-=((float)std::max(0, __builtin_popcountll(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
 	}

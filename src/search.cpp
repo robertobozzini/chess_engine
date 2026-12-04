@@ -5,9 +5,11 @@
 #include "menu_main.h"
 #include "search.h"
 #include <chrono>
+#include <climits>
 
 constexpr int max_depth = 6; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
-const int max_capture_depth = 2*max_depth; //max depth of all captures (including the normal depth) even per stesso motivo
+const int max_capture_depth = INT_MAX;//2*max_depth; //max depth of all captures (including the normal depth) even per stesso motivo
+
 
 std::atomic<int>search_gen{0};
 
@@ -41,11 +43,14 @@ void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 
 constexpr float INF = 1.0e8 + 7;
 constexpr float MATE = 1.0e6 + 7;
+long long nmoves = 0;
+long long maxnmoves=1138640;
 
 float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id){
 	//std::cout<<depth<<" "<<id<<std::endl;
 	if(id!=search_gen)
 		return 0.0f;//non serve piu
+	nmoves++;
 
 	if(mv.flag != NO_MOVE)
 		apply_move(state, mv);
@@ -78,10 +83,10 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 
 	//float (*best)(float a, float b);
 	//best = (state.w_to_move)?std::fmaxf:std::fminf;
-	sort_moves(moves, state.w_to_move, true);
+	sort_moves(moves, state.w_to_move, depth<max_depth);
 	bool checked = 0;
 
-	if(depth > max_depth){ //quiescenza (rinuncio a catture)
+	if(depth > max_depth && 1){ //quiescenza (rinuncio a catture)
 		ris = evaluate_pos(state);
 
 		if(state.w_to_move) 
@@ -99,7 +104,7 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		if(id != search_gen)
 			break;//stop searching
 
-		if((depth>max_depth && move.flag!=CAPTURE))//se sono gia a max_depth e non è cattura ignoro
+		if((depth>=max_depth && move.flag!=CAPTURE))//se sono gia a max_depth e non è cattura ignoro
 			continue;
 		
 		checked = 1;
@@ -141,14 +146,14 @@ void eval_asyinc(Position& state){
 }
 
 std::atomic<bool> bot_ready;
-std::atomic<int> bot_gen;
 Move bot_move;
 const int max_npieces=32;
 
 void do_best_move(const Position& state,const Legality& leg, std::vector<Position>&hist, int id){
-	//auto t0 = std::chrono::steady_clock::now();
+	auto t0 = std::chrono::steady_clock::now();
 	
 	//std::cout<<"start move"<<std::endl;
+	nmoves=0;
 
 	std::vector<Move>bot_moves;
 	gen_moves(state, leg, bot_moves);
@@ -165,11 +170,12 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 	//to make some random moves
 	int npieces = __builtin_popcountll(state.all);
 	
-	const float eps = 0.10f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
+	const float eps = 0.05f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
 	
 	for(Move& move: bot_moves){
 		if(id != search_gen)
 			return;
+		nmoves++;
 
 		float val_move = try_moves(1, state, move, hist, alpha, beta, id);
 
@@ -196,8 +202,10 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 		if(settings[EVAL]) 
 			target_eval_val = best;
 		
-		//double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-		//std::cout << "bot " << ms << " ms, pezzi=" << __builtin_popcountll(state.all) << " only_bot=" << only_bot << std::endl;
+		double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+		long long moves_s = 1000*nmoves/(ms);
+		maxnmoves = max(moves_s, maxnmoves);
+		std::cout << "bot " << ms << " ms, " << nmoves<<" nodes, "<<moves_s<<" nodes/s, max:"<<maxnmoves<<std::endl;
 	}
 
 	

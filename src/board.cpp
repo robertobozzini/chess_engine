@@ -10,7 +10,7 @@
 
 using namespace std;
 
-bool only_bot = 0; //if true the bot plays against itself
+bool only_bot = 1; //if true the bot plays against itself
 
 
 Vector2 corner;
@@ -186,6 +186,8 @@ void board_reset(void){
 
 	firstmove = 1;
 
+	std::srand(std::time(nullptr));
+
 }
 
 void board_init(void){
@@ -287,6 +289,9 @@ void apply_move(Position &state, const Move &mv){
 
 //board handle
 void change_turn(const Move &new_move){
+
+	if(new_move.flag == NO_MOVE) return;
+
 	apply_move(currentp, new_move);
 	record.push_back(currentp);
 	arrows.clear();

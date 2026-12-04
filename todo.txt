@@ -5,7 +5,9 @@ menu:
     rendo bottoni non inutili
 
 game:
+    mettere depth e only bot cambiabili da gui
 
+    mettere eseguibile anche per windows
 
     ricontrollo architettura / testo per bug
 
@@ -14,9 +16,11 @@ game:
     fare che piu verso endgame avvantaggia re ad andare verso re nemico se sta vincendo (e cerca di far andare il re nemico verso i bordi)
     e viceversa
 
-    inserisco vantaggio per piu mosse fattibili (tipo 0.01*nmoss)
+    ottimizzo movegen per captures
 
-    eval bar è sbilanciata: o si muove troppo per posizioni ecc, o si muove troppo poco per cattura di pezzi in piu.
+    faccio TT e Zobrist Hashing
+
+    null move pruning e late move reductions
 
     metto conteggio pezzi generale in game: array[2][6]: per ogni colore quanti e quali pezzi hanno catturato
 
