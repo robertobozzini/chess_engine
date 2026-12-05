@@ -1,9 +1,17 @@
 #include "buttons.h"
 #include "menu_main.h" 
 #include "buttons_specifics.h"
+#include "board_features.h"
+#include "board.h"
+#include "pieces.h"
+#include "menu_main.h"
+#include "board_features.h"
+#include "evaluation.h"
+#include "buttons.h"
+#include "buttons_specifics.h"
+#include "search.h"
+
 using namespace std;
-
-
 
 Color textcolor;
 Color hover_textcolor;
@@ -137,4 +145,53 @@ void buttons_draw(void){
             button.button_drawer();
         }
     }
+}
+
+
+
+//GAME BUTTONS: 
+
+
+Button take_back_button;
+Button restart_button;
+Button lobby_button;
+Font board_font;
+Font text_font;
+
+
+
+void game_buttons_init(void){
+
+	fontsize = 25;
+    board_font = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
+	text_font = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", 90, NULL, 0);
+
+	Vector2 button_size;
+	button_size.x = ScreenWidth/6.0f;
+    button_size.y = ScreenHeight/16.0f;
+
+	Vector2 button_pos;
+    button_pos.x = ScreenWidth*1.0f/6.0f - button_size.x/2.0f;
+    button_pos.y = ScreenHeight*1.5f/5.0f;
+
+	take_back_button.init(button_pos, button_size, "take back move", fontsize, board_font, take_back_move);
+	
+	button_pos.y += 2*button_size.y;
+
+	restart_button.init(button_pos, button_size, "rematch", fontsize, board_font, rematch);
+	
+	button_pos.y += 2*button_size.y;
+	//newpos
+	
+	lobby_button.init(button_pos, button_size, "return to lobby", fontsize, board_font, nullptr);
+
+	
+
+	
+}
+
+void game_buttons_handler(void){
+    take_back_button.button_event_handler();
+	restart_button.button_event_handler();
+	lobby_button.button_event_handler();
 }

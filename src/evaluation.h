@@ -9,6 +9,11 @@
 enum endgame: int{
     NO_ENDG, TIE, CHECKMATE
 };
+
+enum GAME_STAGE: int{
+    MID_GAME, END_GAME
+};
+
 extern float gamestate_val;
 extern float eval_val;
 extern std::atomic<float> target_eval_val;

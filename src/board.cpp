@@ -10,7 +10,7 @@
 
 using namespace std;
 
-bool only_bot = 1; //if true the bot plays against itself
+bool only_bot = 0; //if true the bot plays against itself
 
 
 Vector2 corner;
@@ -45,6 +45,7 @@ bool on_board(Vector2 pos){
     //checks if the position is on the chessboard
     return (pos.x >= corner.x && pos.x <= corner.x + chessboardsize && pos.y >= corner.y && pos.y <= corner.y + chessboardsize);
 }
+
 bool in_board(Vector2 coord){
 	return (coord.x>=0 && coord.x<8 && coord.y>=0 && coord.y<8);
 }
@@ -56,11 +57,13 @@ int invert_onb(int sq){//invert on board
 	ris = 56-sq+2*res;
 	return ris;
 }
+
 Vector2 invert_coord(Vector2 coord){
 	coord.x = 7-coord.x;
 	coord.y = 7-coord.y;
 	return coord;
 }
+
 int coord_to_sq(Vector2 coord){//qualcosa di sbagliato
 	int row = coord.y;
 	int col = coord.x;
@@ -322,18 +325,6 @@ void change_turn(const Move &new_move){
 
 }
 
-// void change_turn_bot(Position& state, Legality &L, const Move &new_move, const std::vector<Move>&moves){//from bot to player
-// 	apply_move(state, new_move);
-// 	record.push_back(state);
-
-// 	L = legality(state);//aggiorno la legalità
-
-// 	state.end_game = check_endgame(L, moves);
-
-// 	if(settings[EVAL]){
-// 		eval_asyinc(currentp);
-// 	}
-// }
 
 float transparency = 0.2f;
 

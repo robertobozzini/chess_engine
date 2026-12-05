@@ -3,7 +3,6 @@
 
 #include "main.h"
 #include <string>
-#include <functional>   // serve al punto 2
 // #include "menu_main.h"
 // #include "buttons_specifics.h"
 
@@ -31,5 +30,14 @@ struct Button {
 void buttons_init(void);
 void buttons_event_handler(void);
 void buttons_draw(void);
+
+extern Font board_font;
+extern Font text_font;
+
+extern Button take_back_button;
+extern Button restart_button;
+extern Button lobby_button;
+void game_buttons_init(void);
+void game_buttons_handler(void);
 
 #endif

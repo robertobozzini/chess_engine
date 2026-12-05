@@ -19,80 +19,6 @@ float scale_arrow_width = 0.15f;
 
 uint64_t red_squares;
 
-Button take_back_button;
-Button restart_button;
-Button lobby_button;
-Font board_font;
-Font text_font;
-
-void take_back_move(void){
-	//gestisco anche legality
-	take_back_button.state = 0;
-	int rep = (settings[BOT])?2:1;
-	for(int i=0;i<rep;i++){
-			
-		if(record.size() == 1){
-			//starting position
-			search_gen = 0;
-			eval_val = 0.0f;
-			target_eval_val = 0.0f;
-			return;
-		}
-		record.pop_back();
-		currentp = record[record.size()-1];
-		current_legality = legality(currentp);
-	}
-
-	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
-	bot_turn = bot_turn || only_bot;
-
-	//if(only_bot)sleep(0.4);
-	if(bot_turn){
-		bot_asyinc(currentp, current_legality);
-
-	}
-	else if(settings[EVAL]){
-		eval_asyinc(currentp);
-	}
-}
-
-void rematch(void){
-	
-	turn_button();
-	menu_buttons[TURN].state = !menu_buttons[TURN].state;
-
-	board_reset();
-}
-
-void game_buttons_init(void){
-
-	fontsize = 25;
-    board_font = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
-	text_font = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", 90, NULL, 0);
-
-	Vector2 button_size;
-	button_size.x = ScreenWidth/6.0f;
-    button_size.y = ScreenHeight/16.0f;
-
-	Vector2 button_pos;
-    button_pos.x = ScreenWidth*1.0f/6.0f - button_size.x/2.0f;
-    button_pos.y = ScreenHeight*1.5f/5.0f;
-
-	take_back_button.init(button_pos, button_size, "take back move", fontsize, board_font, take_back_move);
-	
-	button_pos.y += 2*button_size.y;
-
-	restart_button.init(button_pos, button_size, "rematch", fontsize, board_font, rematch);
-	
-	button_pos.y += 2*button_size.y;
-	//newpos
-	
-	lobby_button.init(button_pos, button_size, "return to lobby", fontsize, board_font, nullptr);
-
-	
-
-	
-}
 
 bool firstmove;
 
@@ -167,9 +93,7 @@ void handle_turn(int sq){
 void handle_mouse(void){
     Vector2 mouse_position = GetMousePosition();
 
-	take_back_button.button_event_handler();
-	restart_button.button_event_handler();
-	lobby_button.button_event_handler();
+	game_buttons_handler();
 
 	if(currentp.end_game != NO_ENDG){
 		return;

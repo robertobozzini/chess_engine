@@ -7,6 +7,7 @@
 #include <math.h>
 #include <sstream>
 #include <iomanip>
+#include<array>
 
 float eval_val = 0.0f;
 std::atomic<float> target_eval_val{0.0f};
@@ -122,12 +123,7 @@ float mobility_diff(const Position& s){
 	return mobility(s, 1) - mobility(s, 0); 
 }
 
-
-enum GAME_STAGE: int{
-    MID_GAME, END_GAME
-};
-
-using Mtx8x8 = std::array<std::array<float, 8>, 8>;;//colonna, riga
+using Mtx8x8 = std::array<std::array<float, 8>, 8>;//colonna, riga
 
 Mtx8x8 pawn_mtx_mg={{
 	{0.00f, 	0.00f, 	0.00f, 	0.00f, 	0.00f, 	0.00f, 	0.00f, 	0.00f},
@@ -238,20 +234,10 @@ Mtx8x8 king_eg={{
 	{-0.30f, 	-0.30f, 	0.00f, 	0.00f, 	0.00f, 	0.00f, 	-0.30f, 	-0.30f},
 	{-0.50f, 	-0.30f, 	-0.30f, -0.30f, -0.30f, -0.30f, -0.30f, 	-0.50f}
 }};
-/*
-Mtx8x8 invert_mtx(Mtx8x8 mtx){//mtxs are for white, for black i have to invert it
-	Mtx8x8 newmtx;
-	for(int i=0; i<8; i++){
-		for(int j=0; j<8; j++){
-			newmtx[i][j] = mtx[7-i][7-j];
-		}
-	}
-	return newmtx;
-}
-	*/
-std::array<std::array<Mtx8x8,2>,6>pos_mtx;//da gestire anche conversione mid game - end game
 
-static float fast_mg[2][6][64], fast_eg[2][6][64];//[colore][pezzo][casa]: valore pezzo + tabella, gia' col segno (bianco +, nero -)
+std::array<std::array<Mtx8x8,2>,6>pos_mtx;
+
+static float fast_mg[2][6][64], fast_eg[2][6][64];
 static void fast_init(void){
 	const float POS_W = 0.5f;//peso della posizione (prova 0.8)
 	for(int c=0;c<2;c++) for(int p=PAWN;p<=KING;p++) for(int sq=0;sq<64;sq++){
@@ -350,9 +336,6 @@ float move_pst_gain(const Move& m, bool white){//quanto la mossa migliora la tab
 	float d = fast_mg[c][m.piece][m.to] - fast_mg[c][m.piece][m.from];
 	return white ? d : -d;
 }
-
-
-
 
 void eval_bar_draw(){
 	

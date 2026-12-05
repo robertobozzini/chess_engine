@@ -5,14 +5,11 @@
 #include "menu_main.h"
 #include "search.h"
 #include <chrono>
-#include <climits>
 
-constexpr int max_depth = 6; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
-const int max_capture_depth = INT_MAX;//2*max_depth; //max depth of all captures (including the normal depth) even per stesso motivo
-
+int max_depth = 6; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
+constexpr bool measure_dt=0;//measure time for moves in bot
 
 std::atomic<int>search_gen{0};
-
 
 void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 	//per l'alpha beta: prima i tattici (catture, promozioni, arrocco) ordinati, poi i tranquilli per guadagno posizionale
@@ -40,24 +37,25 @@ void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 	
 }
 
-
 constexpr float INF = 1.0e8 + 7;
 constexpr float MATE = 1.0e6 + 7;
 long long nmoves = 0;
-long long maxnmoves=1138640;
+long long maxnmoves=1138640;//max measured by me
 
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id){
-	//std::cout<<depth<<" "<<id<<std::endl;
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, bool only_captures=false){
+	
 	if(id!=search_gen)
-		return 0.0f;//non serve piu
-	nmoves++;
+		return 0.0f;
+
+	if(measure_dt)
+		nmoves++;
 
 	if(mv.flag != NO_MOVE)
 		apply_move(state, mv);
 
-	if((depth>=max_depth && mv.flag!=CAPTURE) || depth>= max_capture_depth){
+	if(only_captures && mv.flag!=CAPTURE && mv.flag != NO_MOVE)
 		return evaluate_pos(state);
-	}
+	
 
 	Legality hypot_legality = legality(state);//hypotethical
 
@@ -83,10 +81,10 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 
 	//float (*best)(float a, float b);
 	//best = (state.w_to_move)?std::fmaxf:std::fminf;
-	sort_moves(moves, state.w_to_move, depth<max_depth);
+	sort_moves(moves, state.w_to_move, !only_captures);
 	bool checked = 0;
 
-	if(depth > max_depth && 1){ //quiescenza (rinuncio a catture)
+	if(only_captures){ //quiescenza (rinuncio a catture)
 		ris = evaluate_pos(state);
 
 		if(state.w_to_move) 
@@ -104,12 +102,12 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		if(id != search_gen)
 			break;//stop searching
 
-		if((depth>=max_depth && move.flag!=CAPTURE))//se sono gia a max_depth e non è cattura ignoro
+		if(only_captures && move.flag!=CAPTURE)//se sono gia a max_depth e non è cattura ignoro
 			continue;
 		
 		checked = 1;
 
-		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id);
+		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id, (depth+1)>=max_depth);
 
 		if(state.w_to_move){
 			ris = std::max(ris, val_move);
@@ -149,11 +147,13 @@ std::atomic<bool> bot_ready;
 Move bot_move;
 const int max_npieces=32;
 
+std::chrono::_V2::steady_clock::time_point t0;
 void do_best_move(const Position& state,const Legality& leg, std::vector<Position>&hist, int id){
-	auto t0 = std::chrono::steady_clock::now();
 	
-	//std::cout<<"start move"<<std::endl;
-	nmoves=0;
+	if(measure_dt){
+		t0 = std::chrono::steady_clock::now();
+		nmoves=0;
+	}
 
 	std::vector<Move>bot_moves;
 	gen_moves(state, leg, bot_moves);
@@ -175,7 +175,8 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 	for(Move& move: bot_moves){
 		if(id != search_gen)
 			return;
-		nmoves++;
+
+		if(measure_dt)nmoves++;
 
 		float val_move = try_moves(1, state, move, hist, alpha, beta, id);
 
@@ -201,15 +202,15 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 
 		if(settings[EVAL]) 
 			target_eval_val = best;
-		
-		double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-		long long moves_s = 1000*nmoves/(ms);
-		maxnmoves = max(moves_s, maxnmoves);
-		std::cout << "bot " << ms << " ms, " << nmoves<<" nodes, "<<moves_s<<" nodes/s, max:"<<maxnmoves<<std::endl;
+		if(measure_dt){
+			double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+			long long moves_s = 1000*nmoves/(ms);
+			maxnmoves = max(moves_s, maxnmoves);
+			std::cout << "bot: " << ms << " ms, " << nmoves<<" nodes, "<<moves_s<<" nodes/s, max:"<<maxnmoves<<std::endl;
+		}
+
 	}
 
-	
-	//change_turn_bot(state, leg, ris, bot_moves);
 }
 
 void bot_asyinc(const Position& state, const Legality &leg){

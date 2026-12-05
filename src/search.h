@@ -15,7 +15,7 @@ extern Move bot_move;
 
 //void sort_moves(std::vector<Move>& moves);
 
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id);
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, bool only_captures);
 
 void eval_asyinc(Position& state);
 

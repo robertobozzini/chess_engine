@@ -1,4 +1,10 @@
 #include "buttons_specifics.h"
+#include "board.h"
+#include "pieces.h"
+#include "menu_main.h"
+#include "evaluation.h"
+#include "buttons.h"
+#include "search.h"
 
 using namespace std;
 
@@ -57,4 +63,43 @@ void audio_button(void){ //=4
     else
         menu_buttons[AUDIO].text = "Audio active";
     return;
+}
+
+void take_back_move(void){
+	//gestisco anche legality
+	take_back_button.state = 0;
+	int rep = (settings[BOT])?2:1;
+	for(int i=0;i<rep;i++){
+			
+		if(record.size() == 1){
+			//starting position
+			search_gen = 0;
+			eval_val = 0.0f;
+			target_eval_val = 0.0f;
+			return;
+		}
+		record.pop_back();
+		currentp = record[record.size()-1];
+		current_legality = legality(currentp);
+	}
+
+	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
+	bot_turn = bot_turn || only_bot;
+
+	//if(only_bot)sleep(0.4);
+	if(bot_turn){
+		bot_asyinc(currentp, current_legality);
+
+	}
+	else if(settings[EVAL]){
+		eval_asyinc(currentp);
+	}
+}
+
+void rematch(void){
+	
+	turn_button();
+	menu_buttons[TURN].state = !menu_buttons[TURN].state;
+
+	board_reset();
 }
