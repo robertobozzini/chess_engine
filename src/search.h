@@ -13,9 +13,14 @@ extern std::atomic<int> search_gen;
 extern std::atomic<bool> bot_ready;
 extern Move bot_move;
 
+struct TTEntry{ 
+    uint64_t kx, data; //kx = key ^ data
+    //data = valore, profondità, tipo e mossa
+};
+enum{ TT_EXACT, TT_LOWER, TT_UPPER };
 //void sort_moves(std::vector<Move>& moves);
 
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, bool only_captures);
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id);
 
 void eval_asyinc(Position& state);
 

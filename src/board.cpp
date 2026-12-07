@@ -6,7 +6,7 @@
 #include "evaluation.h"
 #include "buttons.h"
 #include "search.h"
-
+#include <random>
 
 using namespace std;
 
@@ -20,6 +20,44 @@ bool choosing;
 
 int end_game = NO_ENDG;
 
+uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
+
+void zobrist_init(){
+	std::mt19937_64 rng(0x9E3779B97F4A7C15ULL);//fixed seed.
+
+	for(auto &c: zob_piece) 
+		for(auto &p: c) 
+			for(auto &sq: p) 
+				sq = rng();//per ogni pezzo di un certo colore in una certa casa c'è una chiave corrispondente
+	
+	for(int i=1;i<16;i++) //key for all castle possibilities: WK = 1, WQ = 2, BK = 4, BQ = 8 
+		zob_castle[i] = rng();//zob_castle[0] =0 (no xor)
+	
+	for(auto &e: zob_ep) 
+		e = rng();//en passant: one for each coloumn
+
+	zob_side = rng();//side to move (key to xor for blacks turn, whites turn is 0: no xor)
+}
+uint64_t zob_key(const Position& p){//ricalcolo da zero: setup e controlli
+	uint64_t key = 0;
+	for(int c=0;c<2;c++){
+		for(int t=PAWN;t<=KING;t++){ 
+			uint64_t bb = p.pieces[c][t]; 
+			while(bb) 
+				key ^= zob_piece[c][t][pop_lsb(bb)]; 
+		}
+	}
+	if(!p.w_to_move) 
+		key ^= zob_side;
+
+	key ^= zob_castle[p.castling];
+	
+	if(p.lastmove.flag == DOUBLE_PUSH) 
+		key ^= zob_ep[p.lastmove.to % 8];
+	
+	return key;
+}
+
 //BOARD CHANGE OPERATIONS
 
 void clear_board_piece(Position &board, bool color, int sq, int piece){
@@ -27,6 +65,7 @@ void clear_board_piece(Position &board, bool color, int sq, int piece){
 	clear_bit(board.occ[color], sq);
 	clear_bit(board.all, sq);
 	board.type_on[sq] = EMPTY;
+	board.key^=zob_piece[color][piece][sq];
 }
 
 void set_board_piece(Position &board, bool color, int sq, int piece){
@@ -38,6 +77,7 @@ void set_board_piece(Position &board, bool color, int sq, int piece){
 	set_bit(board.occ[color], sq);
 	set_bit(board.all, sq);
 	board.type_on[sq] = piece;
+	board.key^=zob_piece[color][piece][sq];
 }
 
 //COORDINATES OPERATION
@@ -204,14 +244,18 @@ void board_init(void){
 
 	load_pieces_textures();
 	att_tables_init();
+	zobrist_init();
+	mtx_init();
 	
 	//starting pos assign
 	for(int i=0;i<64;i++){
 		emptyp.type_on[i]=EMPTY;
 	}
+	emptymv.flag = NO_MOVE;
+
 	startingp = emptyp;
 	startingp.w_to_move=1;
-	startingp.lastmove.flag = NO_MOVE;
+	startingp.lastmove= emptymv;
 	startingp.end_game = NO_ENDG;
 
 	set_starting_pos(0);
@@ -219,15 +263,13 @@ void board_init(void){
 	//fai or per trovare all
 	startingp.all = startingp.occ[0] | startingp.occ[1];
 	startingp.castling=15;
+	startingp.key = zob_key(startingp);
 
 	//buttons
 	game_buttons_init();
-
+	
 	board_reset();
-
-	emptymv.flag = NO_MOVE;
-
-	mtx_init();
+	
 }
 
 Move mv;
@@ -270,11 +312,23 @@ void apply_move(Position &state, const Move &mv){
 		return;
 
 	bool turn = state.w_to_move;
+
+	if(state.lastmove.flag == DOUBLE_PUSH)//old ep
+		state.key^=zob_ep[state.lastmove.to%8];
+
+	if(mv.flag == DOUBLE_PUSH){//new ep
+		state.key^=zob_ep[mv.to&8];
+	}
+
 	state.lastmove = mv;
 	state.w_to_move = !turn;
+	state.key^=zob_side;
 
+	uint8_t old_castling = state.castling;
+	state.key^=state.castling;//rimuovo old castling
 	state.castling &= rights_kept(mv.from) & rights_kept(mv.to); //mask per modificare movimento di re e rooks:
 	//6 totali: 2 torri e 1 re per colore
+	state.key^=state.castling;//aggiungo nuovo castling
 
 	clear_board_piece(state, turn, mv.from, mv.piece);
 	set_board_piece(state, turn, mv.to, (mv.promo!= EMPTY)? mv.promo : mv.piece);
@@ -310,7 +364,6 @@ void change_turn(const Move &new_move){
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
 	bot_turn = bot_turn || settings[ONLYBOT];
 
-	//if(only_bot)sleep(0.4);
 	bot_ready = 0;
 	bot_move = emptymv;
 

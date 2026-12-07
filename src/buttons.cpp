@@ -25,6 +25,7 @@ int fontsize;
 Font uiFont;
 
 Rectangle depth_track;//binario dello slider
+float depth_pos = 6.0f;//0 .. 8
 bool depth_drag = true;
 
 void Button::button_event_handler(void){
@@ -134,6 +135,7 @@ void buttons_init(void){
     
     container_size = 1.4f*button_size.y;
     offset_y = container_size/8.0f;
+    depth_pos = (float)max_depth;
 
     button_pos.x +=button_size.x/10.0f;
     depth_track = { button_pos.x, 
@@ -141,6 +143,7 @@ void buttons_init(void){
         button_size.x - button_size.x/5.0f, 
         8.0f 
     };
+    
 }
 
 void buttons_event_handler(void){
@@ -153,14 +156,18 @@ void buttons_event_handler(void){
             button.button_event_handler();
         }
         //slider
-        Vector2 mouse_pos = GetMousePosition();
-        Rectangle hit = { depth_track.x-10, depth_track.y-15, 
-            depth_track.width+20, depth_track.height+30 };
-        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse_pos, hit)) depth_drag = true;
-        if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) depth_drag = false;
+        Vector2 m = GetMousePosition();
+        Rectangle hit = { depth_track.x-15, depth_track.y-20, depth_track.width+30, depth_track.height+40 };
+
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(m, hit)) 
+            depth_drag = true;
+        
+        if(!IsMouseButtonDown(MOUSE_BUTTON_LEFT)) 
+            depth_drag = false;
+        
         if(depth_drag){
-            float t = Clamp((mouse_pos.x - depth_track.x)/depth_track.width, 0.0f, 1.0f);
-            max_depth = 2 + 2*(int)roundf(t*3.0f);//2,4,6,8
+            depth_pos = 8.0f * Clamp((m.x - depth_track.x)/depth_track.width, 0.0f, 1.0f);//segue il mouse al pixel
+            max_depth = (int)lroundf(depth_pos);//il valore e' intero, il pomello no
         }
     }
 
@@ -179,16 +186,8 @@ void buttons_draw(void){
 
 
 
-        float t = (max_depth-2)/6.0f;
-        
-        /*
-        f
-        
-    button_pos.x +=button_size.x/10.0f;
-    depth_track = { button_pos.x, 
-        ScreenHeight/5.0f + 6.0f*button_size.y +  
-        button_size.x - button_size.x/5.0f, 8.0f };*/
-        
+        float kx = depth_track.x + depth_pos/8.0f*depth_track.width;
+
         DrawRectangle(depth_track.x- button_size.x/10.0f, 
             depth_track.y - container_size/2.0f - offset_y, 
             depth_track.width + button_size.x/5.0f, 
@@ -196,8 +195,9 @@ void buttons_draw(void){
             ColorBrightness(BEIGE, brightness_factor)
         );
         Color darker_dkbrown = ColorBrightness(DARKBROWN, brightness_factor);
+
         DrawRectangleRec(depth_track, darker_dkbrown);
-        DrawCircle(depth_track.x + t*depth_track.width, depth_track.y + depth_track.height/2, 14, darker_dkbrown);
+        DrawCircle(kx, depth_track.y + depth_track.height/2, 14, darker_dkbrown);
         DrawTextEx(uiFont, TextFormat("Depth (ply): %d", max_depth), {depth_track.x, depth_track.y-45}, fontsize, 0, darker_dkbrown);
     }
 }

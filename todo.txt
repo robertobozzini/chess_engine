@@ -14,8 +14,9 @@ menu:
     
     
 game:
+    sistemo extended search per scacchi (con un max)
 
-    
+    gestisco passed pawns
 
     fare che piu verso endgame avvantaggia re ad andare verso re nemico se sta vincendo (e cerca di far andare il re nemico verso i bordi)
     e viceversa

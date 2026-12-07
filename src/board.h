@@ -24,6 +24,7 @@ struct Move {
 }; // captured/promo = EMPTY se assenti
 
 enum MoveFlag : uint8_t { NORMAL, DOUBLE_PUSH, EN_PASSANT, CASTLE, CAPTURE, NO_MOVE };
+enum CastleRight : uint8_t { WK = 1, WQ = 2, BK = 4, BQ = 8 };
 
 struct Position {
     uint64_t pieces[2][6];   //[color][type] -> in un solo numero mi salvo tutte le posizioni in cui un pezzo di un colore si trova: se il bit è 1 se ne trova 1
@@ -36,8 +37,14 @@ struct Position {
     //uint8_t halfmove; 
 	Move lastmove;
 	int end_game; //0 = no end game, 1 = tie, 2 = checkmate
+
+	uint64_t key; //zobrist hash della posizione
 };
-extern bool only_bot;
+
+extern uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
+void zobrist_init();
+uint64_t zob_key(const Position&);
+
 extern bool choosing;
 extern Position startingp;
 extern Position currentp;
@@ -67,9 +74,16 @@ inline int pop_lsb(uint64_t& bb) {
 	bb &= bb - 1; 
 	return s; //remind to check if 64
 } 
-inline bool is_occ(uint64_t bb, int sq) { return bb >> sq & 1; }//checks if square number sq is occupied in board bb
-inline void set_bit(uint64_t& bb, int sq)   { bb |= 1ULL << sq; }
-inline void clear_bit(uint64_t& bb, int sq) { bb &= ~(1ULL << sq); }
+
+inline bool is_occ(uint64_t bb, int sq){ 
+	return bb >> sq & 1; 
+}//checks if square number sq is occupied in board bb
+inline void set_bit(uint64_t& bb, int sq){
+	bb |= 1ULL << sq; 
+}
+inline void clear_bit(uint64_t& bb, int sq) { 
+	bb &= ~(1ULL << sq); 
+}
 
 void clear_board_piece(Position& board, bool color, int sq, int piece);
 void set_board_piece(Position& board, bool color, int sq, int piece);
@@ -84,7 +98,7 @@ Vector2 sq_to_coord(int sq);
 
 Vector2 chessboard_pos(Vector2 abs_pos);
 
-enum CastleRight : uint8_t { WK = 1, WQ = 2, BK = 4, BQ = 8 };
+
 
 void board_reset(void);
 void board_init(void);

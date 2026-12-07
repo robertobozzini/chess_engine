@@ -10,6 +10,29 @@ int max_depth = 6; //max search depth (half turns) -> mettere even cosi piuttost
 constexpr bool measure_dt=0;//measure time for moves in bot
 
 std::atomic<int>search_gen{0};
+std::atomic<bool> bot_ready;
+Move bot_move;
+const int max_npieces=32;
+
+std::chrono::_V2::steady_clock::time_point t0;
+
+constexpr float INF = 1.0e8 + 7;
+constexpr float MATE = 1.0e6 + 7;
+
+long long nmoves = 0;//counter for nodes visited
+long long maxnmoves=1138640;//best performance nodes/s i measured in my games until now
+
+constexpr int TT_BITS = 22;//(2^20 * 16) B * 4 = 16*4 MB = 64 MB
+constexpr uint64_t TT_MASK = (1ULL<<TT_BITS)-1;//22 bit piu piccoli della chiave (da 0 a 121)
+
+static TTEntry tt[1ULL<<TT_BITS];//TRANSITION TABLE
+
+static float to_tt(float s, int d){ 
+	return s > MATE/2 ? s + d : s < -MATE/2 ? s - d : s; 
+}//matto: distanza dal nodo
+static float from_tt(float s, int d){ 
+	return s > MATE/2 ? s - d : s < -MATE/2 ? s + d : s; 
+}
 
 void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 	//per l'alpha beta: prima i tattici (catture, promozioni, arrocco) ordinati, poi i tranquilli per guadagno posizionale
@@ -37,13 +60,8 @@ void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 	
 }
 
-constexpr float INF = 1.0e8 + 7;
-constexpr float MATE = 1.0e6 + 7;
-
-long long nmoves = 0;//counter for nodes visited
-long long maxnmoves=1138640;//best performance nodes/s i measured in my games until now
-
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, bool only_captures=false){
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id){
+	bool only_captures = depth>=max_depth;
 	
 	if(id!=search_gen)
 		return 0.0f;
@@ -78,12 +96,52 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		return (state.end_game == TIE)?0.0f:(state.w_to_move)? -(MATE-depth) : (MATE-depth);//checkmate = worst case
 	}
 
-	
+	const int rem = max_depth - depth;
+	const float a0 = alpha, b0 = beta;
+	Move ttm = emptymv; 
+	bool has_ttm = false;
+
+	if(!only_captures){
+		const TTEntry& entry = tt[state.key & TT_MASK];
+		uint64_t data = entry.data;
+		if((entry.kx^data)==state.key){//for safety
+			has_ttm = true;
+			//recreate the move from the data
+
+			uint32_t sb = (uint32_t)data; 
+			float saved_v; //32 bit float: bits from 0 to 31 is for the ris
+			memcpy(&saved_v, &sb, 4);//4 bytes: 32 bits
+			saved_v = from_tt(saved_v, depth);
+
+			int entry_rem = (data>>32)&255;//remaining (depth for which the entry is saved): bits from 32 to 39
+			int entry_flag = (data>>40)&3;//flag of the entry (EXACT ecc): bits 40 - 41
+
+			ttm.from = (data>>42)&63;//bits 42 - 47
+			ttm.to = (data>>48)&63;//48 - 53
+			ttm.promo = (data>>54)&15;//54 - 57
+			
+			if(entry_rem >= rem && (entry_flag == TT_EXACT || 
+					(entry_flag == TT_LOWER && saved_v >= beta) || 
+					(entry_flag == TT_UPPER && saved_v <= alpha))){
+				hist.pop_back();
+				return saved_v;
+			}
+		}
+	}
 
 	//float (*best)(float a, float b);
 	//best = (state.w_to_move)?std::fmaxf:std::fminf;
 	sort_moves(moves, state.w_to_move, !only_captures);
 	bool checked = 0;
+	Move bestm = emptymv; 
+
+	if(has_ttm){//provo per prima la mossa migliore trovata in passato
+		auto it = std::find_if(moves.begin(), moves.end(), [&](const Move& m){ 
+			return m.from==ttm.from && m.to==ttm.to && m.promo==ttm.promo; 
+		});
+		if(it != moves.end()) 
+			std::rotate(moves.begin(), it, it+1);//fa scalare tutto in modulo praticamente: it va a inizio e basta
+	}
 
 	if(only_captures){ //quiescenza (rinuncio a catture)
 		ris = evaluate_pos(state);
@@ -108,19 +166,30 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		
 		checked = 1;
 
-		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id, (depth+1)>=max_depth);
+		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id);
 
-		if(state.w_to_move){
+
+		if(state.w_to_move && val_move > ris){
+			bestm = move; 
+			
 			ris = std::max(ris, val_move);
 			alpha = std::max(ris, alpha);
 		}
-		else {
+		else if(!state.w_to_move && val_move < ris){
+			bestm = move; 
+			
 			ris = std::min(ris, val_move);
 			beta = std::min(ris, beta);
 		}
+
 		//ris = best(ris, val_move);
 		if(alpha>=beta)
 			break;
+	}
+
+	if(id!=search_gen){
+		hist.pop_back();
+		return 0.0f;
 	}
 
 	if(!checked)
@@ -129,6 +198,29 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 	hist.pop_back();
 	//state = record[record.size()-1];//sistemo lo stato
 	
+
+	if(checked && !only_captures){
+		//encode data
+		int entry_flag;
+		if(ris<=a0)	entry_flag=TT_UPPER;
+		else if(ris>=b0) entry_flag = TT_LOWER;
+		else entry_flag = TT_EXACT;
+
+		
+		float sc = to_tt(ris, depth); 
+		uint32_t sb; 
+		memcpy(&sb, &sc, 4);
+		
+		uint64_t data = (uint64_t)sb | //ris
+				(uint64_t)rem<<32 | //rem
+				(uint64_t)entry_flag<<40 | //flag
+				(uint64_t)bestm.from<<42 | //sq from
+				(uint64_t)bestm.to<<48 | //sq to
+				(uint64_t)bestm.promo<<54; //promotion
+		
+		tt[state.key & TT_MASK] = TTEntry{ state.key ^ data, data };
+		
+	}
 	return ris;
 
 }
@@ -144,11 +236,6 @@ void eval_asyinc(Position& state){
 	}).detach();
 }
 
-std::atomic<bool> bot_ready;
-Move bot_move;
-const int max_npieces=32;
-
-std::chrono::_V2::steady_clock::time_point t0;
 void do_best_move(const Position& state,const Legality& leg, std::vector<Position>&hist, int id){
 	
 	if(measure_dt){
