@@ -39,8 +39,9 @@ void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 
 constexpr float INF = 1.0e8 + 7;
 constexpr float MATE = 1.0e6 + 7;
-long long nmoves = 0;
-long long maxnmoves=1138640;//max measured by me
+
+long long nmoves = 0;//counter for nodes visited
+long long maxnmoves=1138640;//best performance nodes/s i measured in my games until now
 
 float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, bool only_captures=false){
 	

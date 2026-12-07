@@ -2,6 +2,7 @@
 #include "board.h"
 #include "menu_main.h"
 #include "board_features.h"
+#include "search.h"
 using namespace std;
 
 
@@ -13,12 +14,9 @@ void game_init(){
 }
 
 bool game_event_handler(){
-    if(IsKeyPressed(KEY_ESCAPE)){
+    if(IsKeyPressed(KEY_ESCAPE) || handle_features()){
         menu_section = 0;
-        return true;
-    }
-    if(handle_features()){
-        menu_section = 0;
+        search_gen++;
         return true;
     }
     return false;

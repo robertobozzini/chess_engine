@@ -84,7 +84,7 @@ void take_back_move(void){
 	}
 
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
-	bot_turn = bot_turn || only_bot;
+	bot_turn = bot_turn || settings[ONLYBOT];
 
 	//if(only_bot)sleep(0.4);
 	if(bot_turn){
@@ -97,9 +97,20 @@ void take_back_move(void){
 }
 
 void rematch(void){
-	
+
 	turn_button();
 	menu_buttons[TURN].state = !menu_buttons[TURN].state;
 
 	board_reset();
+}
+
+void onlybot_button(void){
+    settings[ONLYBOT] = !settings[ONLYBOT];
+
+    if(!settings[ONLYBOT])
+        menu_buttons[ONLYBOT].text = "Normal mode";
+    else
+        menu_buttons[ONLYBOT].text = "Only bot mode";
+
+    return;
 }

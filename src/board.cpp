@@ -10,7 +10,7 @@
 
 using namespace std;
 
-bool only_bot = 0; //if true the bot plays against itself
+//if true the bot plays against itself
 
 
 Vector2 corner;
@@ -308,7 +308,7 @@ void change_turn(const Move &new_move){
 	currentp.end_game = check_endgame(current_legality, moves, record);
 
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
-	bot_turn = bot_turn || only_bot;
+	bot_turn = bot_turn || settings[ONLYBOT];
 
 	//if(only_bot)sleep(0.4);
 	bot_ready = 0;

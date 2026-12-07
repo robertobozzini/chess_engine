@@ -6,7 +6,7 @@
 
 using namespace std;
 
-enum Setting { PLAY, TURN, BOT, EVAL, AUDIO };
+enum Setting { PLAY, TURN, BOT, EVAL, AUDIO, ONLYBOT };
 
 extern Texture2D logo;
 
@@ -16,7 +16,7 @@ extern Button start_button_obj;
 extern bool menu_section; //0 = start 1 = settings
 extern bool change_section;
 
-extern bool settings[5];
+extern bool settings[6]; 
 
 void menu_init(void);
 

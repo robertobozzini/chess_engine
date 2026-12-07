@@ -24,6 +24,9 @@ float brightness_factor = -0.15f;
 int fontsize;
 Font uiFont;
 
+Rectangle depth_track;//binario dello slider
+bool depth_drag = true;
+
 void Button::button_event_handler(void){
 
     Vector2 mouse_pos = GetMousePosition();
@@ -63,6 +66,9 @@ void Button::init(Vector2 pos, Vector2 sz, std::string txt, int _fontsize, Font 
     on_click = click_handler;
 }
 
+Vector2 button_size;
+float container_size;
+float offset_y;
 
 void buttons_init(void){
     //inizializza i bottoni
@@ -73,7 +79,7 @@ void buttons_init(void){
     hover_textcolor = ColorBrightness(textcolor, brightness_factor);
 
 
-    Vector2 button_size;
+    
 
     fontsize = 50;
     uiFont = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
@@ -121,6 +127,20 @@ void buttons_init(void){
     tmp.init(button_pos, button_size,"Audio active", fontsize, uiFont, audio_button);
     menu_buttons.push_back(tmp);
 
+    button_pos.x = ScreenWidth*1.0f/4.0f - button_size.x/2.0f;
+    button_pos.y = ScreenHeight/5.0f + 6.0f*button_size.y;
+    tmp.init(button_pos, button_size,"Normal mode", fontsize, uiFont, onlybot_button);
+    menu_buttons.push_back(tmp);
+    
+    container_size = 1.4f*button_size.y;
+    offset_y = container_size/8.0f;
+
+    button_pos.x +=button_size.x/10.0f;
+    depth_track = { button_pos.x, 
+        ScreenHeight/5.0f + 8.0f*button_size.y + container_size/2.0f, 
+        button_size.x - button_size.x/5.0f, 
+        8.0f 
+    };
 }
 
 void buttons_event_handler(void){
@@ -132,7 +152,19 @@ void buttons_event_handler(void){
         for (Button& button : menu_buttons){
             button.button_event_handler();
         }
+        //slider
+        Vector2 mouse_pos = GetMousePosition();
+        Rectangle hit = { depth_track.x-10, depth_track.y-15, 
+            depth_track.width+20, depth_track.height+30 };
+        if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse_pos, hit)) depth_drag = true;
+        if(IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) depth_drag = false;
+        if(depth_drag){
+            float t = Clamp((mouse_pos.x - depth_track.x)/depth_track.width, 0.0f, 1.0f);
+            max_depth = 2 + 2*(int)roundf(t*3.0f);//2,4,6,8
+        }
     }
+
+    
 
 }
 
@@ -144,6 +176,29 @@ void buttons_draw(void){
         for (auto &button : menu_buttons){
             button.button_drawer();
         }
+
+
+
+        float t = (max_depth-2)/6.0f;
+        
+        /*
+        f
+        
+    button_pos.x +=button_size.x/10.0f;
+    depth_track = { button_pos.x, 
+        ScreenHeight/5.0f + 6.0f*button_size.y +  
+        button_size.x - button_size.x/5.0f, 8.0f };*/
+        
+        DrawRectangle(depth_track.x- button_size.x/10.0f, 
+            depth_track.y - container_size/2.0f - offset_y, 
+            depth_track.width + button_size.x/5.0f, 
+            container_size - offset_y, 
+            ColorBrightness(BEIGE, brightness_factor)
+        );
+        Color darker_dkbrown = ColorBrightness(DARKBROWN, brightness_factor);
+        DrawRectangleRec(depth_track, darker_dkbrown);
+        DrawCircle(depth_track.x + t*depth_track.width, depth_track.y + depth_track.height/2, 14, darker_dkbrown);
+        DrawTextEx(uiFont, TextFormat("Depth (ply): %d", max_depth), {depth_track.x, depth_track.y-45}, fontsize, 0, darker_dkbrown);
     }
 }
 

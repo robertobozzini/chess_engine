@@ -6,11 +6,11 @@
 #include<thread>
 #include<atomic>
 
+extern int max_depth;
 
 extern std::atomic<int> search_gen;
 
 extern std::atomic<bool> bot_ready;
-extern std::atomic<int> bot_gen;
 extern Move bot_move;
 
 //void sort_moves(std::vector<Move>& moves);

@@ -17,7 +17,7 @@ bool change_section = false;
 vector<Button> menu_buttons;
 Button start_button_obj;
 
-bool settings[5];
+bool settings[6];
 
 void menu_init(void){
     //carica le texture, font, ecc della sezione menu
@@ -44,7 +44,7 @@ void menu_init(void){
     settings[BOT] = false;//by default you are playing alone
     settings[EVAL] = true; //evaluation is on by default
     settings[AUDIO] = true; //audio is on by default
-    
+    settings[ONLYBOT] = false; //by default its normal mode
     
 
 }

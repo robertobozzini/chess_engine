@@ -25,7 +25,7 @@ bool firstmove;
 void handle_turn(int sq){
 
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
-	bot_turn = bot_turn || only_bot;
+	bot_turn = bot_turn || settings[ONLYBOT];
 
 	//if(only_bot) sleep(0.4);
 	if(bot_turn)//bots turn
@@ -107,7 +107,7 @@ void handle_mouse(void){
 		//if(only_bot)return;
 		
 	}
-	if(only_bot){
+	if(settings[ONLYBOT]){
 		if(firstmove){
 			bot_asyinc(currentp, current_legality);
 			firstmove = 0;

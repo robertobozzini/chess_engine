@@ -1,22 +1,24 @@
 gen:
-    sistemo tutti gli header ecc per essere piu ordinati
-
-menu:
-    rendo bottoni non inutili
-
-game:
-    mettere depth e only bot cambiabili da gui
-
+    sistemo presentazione (foto ecc)
+    
+    ricontrollo architettura
+    
     mettere eseguibile anche per windows
-
-    ricontrollo architettura / testo per bug
 
     faccio in modo che exe funzioni sia da dentro src sia da fuori (?se si puo, per vers. finale sempre da fuori)
 
+    metto suoni
+
+
+menu:
+    
+    
+game:
+
+    
+
     fare che piu verso endgame avvantaggia re ad andare verso re nemico se sta vincendo (e cerca di far andare il re nemico verso i bordi)
     e viceversa
-
-    ottimizzo movegen per captures
 
     faccio TT e Zobrist Hashing
 
@@ -28,13 +30,11 @@ game:
 
     ricontrollo: polish e end_game e gestione record per bot
 
-    metto suoni
-
     faccio script per provare posizioni (e script per creare posizioni(?) sia random sia non)
 
     implemento aperture
     
 
-
-
 debug:
+    sistemare che a fine game tende a fare blunder
+    ottimizzo movegen per captures
