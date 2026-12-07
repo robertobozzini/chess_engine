@@ -7,6 +7,7 @@
 #include<atomic>
 
 extern int max_depth;
+extern int max_check_rep;
 
 extern std::atomic<int> search_gen;
 
@@ -20,7 +21,7 @@ struct TTEntry{
 enum{ TT_EXACT, TT_LOWER, TT_UPPER };
 //void sort_moves(std::vector<Move>& moves);
 
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id);
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep);
 
 void eval_asyinc(Position& state);
 

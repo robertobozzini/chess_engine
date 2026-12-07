@@ -135,6 +135,7 @@ void buttons_init(void){
     
     container_size = 1.4f*button_size.y;
     offset_y = container_size/8.0f;
+    max_depth = 6;
     depth_pos = (float)max_depth;
 
     button_pos.x +=button_size.x/10.0f;

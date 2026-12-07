@@ -231,6 +231,8 @@ void board_reset(void){
 
 	std::srand(std::time(nullptr));
 
+	max_check_rep = 2*max_depth;
+
 }
 
 void board_init(void){

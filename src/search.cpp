@@ -6,7 +6,9 @@
 #include "search.h"
 #include <chrono>
 
-int max_depth = 6; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
+int max_depth; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
+int max_check_rep;//max repetition of checks in try moves
+
 constexpr bool measure_dt=0;//measure time for moves in bot
 
 std::atomic<int>search_gen{0};
@@ -60,8 +62,10 @@ void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 	
 }
 
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id){
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep=0){
 	bool only_captures = depth>=max_depth;
+
+	bool toskip = mv.flag!=CAPTURE && mv.flag != NO_MOVE;
 	
 	if(id!=search_gen)
 		return 0.0f;
@@ -72,7 +76,12 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 	if(mv.flag != NO_MOVE)
 		apply_move(state, mv);
 
-	if(only_captures && mv.flag!=CAPTURE && mv.flag != NO_MOVE)
+	bool ischeck=0;
+	if(only_captures)
+		ischeck = (bool)attackers(state, lsb(state.pieces[state.w_to_move][KING]), !state.w_to_move, 0UL);//bitboard degli attaccanti
+	toskip = toskip && !ischeck;//se non è nessuna delle tre (scacco, no move o capture) allora skippa
+
+	if(only_captures && toskip)
 		return evaluate_pos(state);
 	
 
@@ -156,17 +165,17 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 			return ris; 
 		}
 	}
-
+	check_rep+=(int)ischeck;
 	for(Move& move: moves){
 		if(id != search_gen)
 			break;//stop searching
 
-		if(only_captures && move.flag!=CAPTURE)//se sono gia a max_depth e non è cattura ignoro
-			continue;
+		if(only_captures && (move.flag!=CAPTURE || check_rep>=max_check_rep))//se sono gia a max_depth e non è cattura ignoro
+		 	continue;
 		
 		checked = 1;
 
-		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id);
+		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id, check_rep);
 
 
 		if(state.w_to_move && val_move > ris){
