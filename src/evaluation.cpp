@@ -324,6 +324,24 @@ float evaluate_pos(Position& state){
 	//moltiplico per 2-(npieces)/maxnpieces
 	ris+=mobility_diff(state);
 
+	float mat = 0.0f;//material value
+	for(int p=PAWN; p<=QUEEN; p++)
+		mat += piece_value[p]*(float)(__builtin_popcountll(state.pieces[1][p]) - __builtin_popcountll(state.pieces[0][p]));
+
+	if(npieces<=14 && fabs(mat)>1.5){
+
+		int wk = lsb(state.pieces[1][KING]);
+		int bk = lsb(state.pieces[0][KING]);
+
+		int loser = (mat > 0) ? bk : wk;
+		int lf = loser & 7;
+		int lr = loser >> 3;
+		int cmd = std::max(3-lf, lf-4) + std::max(3-lr, lr-4);//distanza dal centro: 0 centro .. 6 angolo
+		int md = abs((wk&7)-(bk&7)) + abs((wk>>3)-(bk>>3));//distanza Manhattan fra i re
+		float bonus = (0.15f*cmd + 0.06f*(14-md)) * std::min(1.0f, (14-npieces)/8.0f);
+		ris += (mat > 0) ? bonus : -bonus;
+	
+	}
 	
 	ris*=(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val);//magari così: a inizio game vale 1, a fine game tende verso 2. 
 	//-> se sei in vantaggio cerchi di scambiare
@@ -339,7 +357,7 @@ float move_pst_gain(const Move& m, bool white){//quanto la mossa migliora la tab
 
 void eval_bar_draw(){
 	
-	float k = 10.0f;
+	float k = 8.0f;
 
 	
 	float barheight = chessboardsize;

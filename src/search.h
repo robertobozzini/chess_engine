@@ -21,7 +21,7 @@ struct TTEntry{
 enum{ TT_EXACT, TT_LOWER, TT_UPPER };
 //void sort_moves(std::vector<Move>& moves);
 
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep);
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep, bool evasion);
 
 void eval_asyinc(Position& state);
 

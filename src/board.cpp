@@ -319,18 +319,17 @@ void apply_move(Position &state, const Move &mv){
 		state.key^=zob_ep[state.lastmove.to%8];
 
 	if(mv.flag == DOUBLE_PUSH){//new ep
-		state.key^=zob_ep[mv.to&8];
+		state.key^=zob_ep[mv.to%8];
 	}
 
 	state.lastmove = mv;
 	state.w_to_move = !turn;
 	state.key^=zob_side;
 
-	uint8_t old_castling = state.castling;
-	state.key^=state.castling;//rimuovo old castling
+	state.key^=zob_castle[state.castling];;//rimuovo old castling
 	state.castling &= rights_kept(mv.from) & rights_kept(mv.to); //mask per modificare movimento di re e rooks:
 	//6 totali: 2 torri e 1 re per colore
-	state.key^=state.castling;//aggiungo nuovo castling
+	state.key^=zob_castle[state.castling];;//aggiungo nuovo castling
 
 	clear_board_piece(state, turn, mv.from, mv.piece);
 	set_board_piece(state, turn, mv.to, (mv.promo!= EMPTY)? mv.promo : mv.piece);
@@ -342,6 +341,7 @@ void apply_move(Position &state, const Move &mv){
 		clear_board_piece(state, turn, kingside ? mv.from+3 : mv.from-4, ROOK);
 		set_board_piece(state, turn, kingside ? mv.from+1 : mv.from-1, ROOK);
 	}
+	//if(zob_key(state) != state.key)cout<<"ERRORE"<<endl;
 
 
 }

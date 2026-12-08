@@ -26,7 +26,7 @@ Font uiFont;
 
 Rectangle depth_track;//binario dello slider
 float depth_pos = 6.0f;//0 .. 8
-bool depth_drag = true;
+bool depth_drag = false;
 
 void Button::button_event_handler(void){
 

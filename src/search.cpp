@@ -9,7 +9,7 @@
 int max_depth; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
 int max_check_rep;//max repetition of checks in try moves
 
-constexpr bool measure_dt=0;//measure time for moves in bot
+constexpr bool measure_dt=1;//measure time for moves in bot
 
 std::atomic<int>search_gen{0};
 std::atomic<bool> bot_ready;
@@ -62,7 +62,7 @@ void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 	
 }
 
-float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep=0){
+float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep=0, bool evasion = false){
 	bool only_captures = depth>=max_depth;
 
 	bool toskip = mv.flag!=CAPTURE && mv.flag != NO_MOVE;
@@ -78,8 +78,8 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 
 	bool ischeck=0;
 	if(only_captures)
-		ischeck = (bool)attackers(state, lsb(state.pieces[state.w_to_move][KING]), !state.w_to_move, 0UL);//bitboard degli attaccanti
-	toskip = toskip && !ischeck;//se non è nessuna delle tre (scacco, no move o capture) allora skippa
+		ischeck = (bool)attackers(state, lsb(state.pieces[state.w_to_move][KING]), !state.w_to_move, state.all);//bitboard degli attaccanti
+	toskip = toskip && !ischeck && !evasion;//se non è nessuna delle tre (scacco, no move o capture) allora skippa
 
 	if(only_captures && toskip)
 		return evaluate_pos(state);
@@ -165,17 +165,20 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 			return ris; 
 		}
 	}
-	check_rep+=(int)ischeck;
+	check_rep+=ischeck?1:0;
+	const bool ext= (hypot_legality.checkers != 0) && 
+					(!only_captures || check_rep <= max_check_rep);
+
 	for(Move& move: moves){
 		if(id != search_gen)
 			break;//stop searching
 
-		if(only_captures && (move.flag!=CAPTURE || check_rep>=max_check_rep))//se sono gia a max_depth e non è cattura ignoro
+		if(only_captures && ((move.flag!=CAPTURE && !ext) || check_rep>=max_check_rep))//se sono gia a max_depth e non è cattura ignoro
 		 	continue;
 		
 		checked = 1;
 
-		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id, check_rep);
+		float val_move = try_moves(depth+1, state, move, hist, alpha, beta, id, check_rep, ext);
 
 
 		if(state.w_to_move && val_move > ris){
@@ -256,18 +259,31 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 	gen_moves(state, leg, bot_moves);
 	sort_moves(bot_moves, state.w_to_move, true);
 
+	const TTEntry& entry= tt[state.key & TT_MASK];
+	const uint64_t data = entry.data;
+	if((entry.kx^data)==state.key){//mossa trovata nella ricerca precedente: provala per prima
+
+		int f=(data>>42)&63;
+		int t=(data>>48)&63;
+		int p=(data>>54)&15;
+		auto it = std::find_if(bot_moves.begin(), bot_moves.end(), [&](const Move& m){ 
+			return m.from==f && m.to==t && m.promo==p; });
+
+		if(it != bot_moves.end()) 
+			std::rotate(bot_moves.begin(), it, it+1);
+	}
+
 	float best;
 	best = (state.w_to_move)? -INF:INF;
 
 	float alpha = -INF;
 	float beta = INF;
-	float* pivot = (state.w_to_move)? &alpha:&beta;//what to update //= !settings[TURN]
 
 	std::vector<Move>eq_moves;
 	//to make some random moves
 	int npieces = __builtin_popcountll(state.all);
 	
-	const float eps = 0.05f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
+	const float eps = 0.03f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
 	
 	for(Move& move: bot_moves){
 		if(id != search_gen)
