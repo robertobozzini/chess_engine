@@ -16,7 +16,7 @@ void game_init(){
 	chessboardsize=squaresize*8;
 	corner.x = (ScreenWidth - chessboardsize ) - corner.y;
 	
-
+    load_audio();
 	load_pieces_textures();
 	att_tables_init();
 	zobrist_init();

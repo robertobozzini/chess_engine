@@ -10,19 +10,19 @@ float piece_value[7] = {1.0f,3.0f,3.2f,5.0f,9.0f,1500.0f,0.0f};
 float scalepiece = 0.3f;
 
 void load_pieces_textures(void){
-    texall[0][0] = LoadTexture("../images/textures/bP.png");
-	texall[0][1] = LoadTexture("../images/textures/bN.png");
-	texall[0][2] = LoadTexture("../images/textures/bB.png");
-	texall[0][3] = LoadTexture("../images/textures/bR.png");
-	texall[0][4] = LoadTexture("../images/textures/bQ.png");
-	texall[0][5] = LoadTexture("../images/textures/bK.png");
+    texall[0][0] = LoadTexture("../Assets/images/textures/bP.png");
+	texall[0][1] = LoadTexture("../Assets/images/textures/bN.png");
+	texall[0][2] = LoadTexture("../Assets/images/textures/bB.png");
+	texall[0][3] = LoadTexture("../Assets/images/textures/bR.png");
+	texall[0][4] = LoadTexture("../Assets/images/textures/bQ.png");
+	texall[0][5] = LoadTexture("../Assets/images/textures/bK.png");
 	
-	texall[1][0] = LoadTexture("../images/textures/wP.png");
-	texall[1][1] = LoadTexture("../images/textures/wN.png");
-	texall[1][2] = LoadTexture("../images/textures/wB.png");
-	texall[1][3] = LoadTexture("../images/textures/wR.png");
-	texall[1][4] = LoadTexture("../images/textures/wQ.png");
-	texall[1][5] = LoadTexture("../images/textures/wK.png");
+	texall[1][0] = LoadTexture("../Assets/images/textures/wP.png");
+	texall[1][1] = LoadTexture("../Assets/images/textures/wN.png");
+	texall[1][2] = LoadTexture("../Assets/images/textures/wB.png");
+	texall[1][3] = LoadTexture("../Assets/images/textures/wR.png");
+	texall[1][4] = LoadTexture("../Assets/images/textures/wQ.png");
+	texall[1][5] = LoadTexture("../Assets/images/textures/wK.png");
 }
 
 uint64_t pawn_mv[2][64], pawn_att[2][64], knight_att[64], king_att[64], ray[8][64]; //attack tables

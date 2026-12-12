@@ -83,7 +83,7 @@ void buttons_init(void){
     
 
     fontsize = 50;
-    uiFont = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
+    uiFont = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
 
     button_size.x = ScreenWidth/3.0f;
     button_size.y = ScreenHeight/8.0f;
@@ -109,7 +109,7 @@ void buttons_init(void){
 
     //settings
     button_pos.x = ScreenWidth*3.0f/4.0f - button_size.x/2.0f;
-    uiFont = LoadFontEx("../Fonts/Inter/static/Inter_28pt-Bold.ttf", fontsize, NULL, 0);
+    uiFont = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-Bold.ttf", fontsize, NULL, 0);
 
     tmp.init(button_pos, button_size,"Playing as White", fontsize, uiFont, turn_button);
     menu_buttons.push_back(tmp);
@@ -123,7 +123,7 @@ void buttons_init(void){
     menu_buttons.push_back(tmp);
 
     button_pos.y += 2.0f*button_size.y;
-    tmp.init(button_pos, button_size,"Audio active", fontsize, uiFont, audio_button);
+    tmp.init(button_pos, button_size,"Audio not active", fontsize, uiFont, audio_button);
     menu_buttons.push_back(tmp);
 
     button_pos.x = ScreenWidth*1.0f/4.0f - button_size.x/2.0f;
@@ -217,8 +217,8 @@ Font text_font;
 void game_buttons_init(void){
 
 	fontsize = 25;
-    board_font = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
-	text_font = LoadFontEx("../Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", 90, NULL, 0);
+    board_font = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
+	text_font = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", 90, NULL, 0);
 
 	Vector2 button_size;
 	button_size.x = ScreenWidth/6.0f;

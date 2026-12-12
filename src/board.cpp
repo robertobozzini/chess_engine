@@ -6,7 +6,7 @@
 #include "evaluation.h"
 #include "buttons.h"
 #include "search.h"
-
+#include "audio.h"
 
 using namespace std;
 
@@ -298,6 +298,11 @@ void change_turn(const Move &new_move){
 	std::vector<Move> moves;
 	gen_moves(currentp, current_legality, moves);
 	currentp.end_game = check_endgame(current_legality, moves, record);
+
+
+	if(settings[AUDIO])
+		move_audio_play(new_move, current_legality.checkers != 0, currentp.end_game != NO_ENDG);
+
 
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
 	bot_turn = bot_turn || settings[ONLYBOT];

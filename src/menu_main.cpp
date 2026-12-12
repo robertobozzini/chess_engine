@@ -23,8 +23,8 @@ void menu_init(void){
     //carica le texture, font, ecc della sezione menu
     //inizializza la sezione menu
     
-	background = LoadTexture("../images/background.png");
-	logo = LoadTexture("../images/LOGO.png");
+	background = LoadTexture("../Assets/images/background.png");
+	logo = LoadTexture("../Assets/images/LOGO.png");
 	
 	scaleX = (float)GetScreenWidth() / background.width;
 	scaleY = (float)GetScreenHeight() / background.height;
@@ -42,7 +42,7 @@ void menu_init(void){
     settings[TURN] = true; //by default you are playing as white
     settings[BOT] = false;//by default you are playing alone
     settings[EVAL] = true; //evaluation is on by default
-    settings[AUDIO] = true; //audio is on by default
+    settings[AUDIO] = false; //audio is off by default
     settings[ONLYBOT] = false; //by default its normal mode
     
 
