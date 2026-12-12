@@ -2,7 +2,7 @@
 #include "board.h"
 #include "pieces.h"
 #include <string>
-#include <math.h>
+#include <string.h>
 #include <sstream>
 #include<array>
 

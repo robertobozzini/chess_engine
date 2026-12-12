@@ -4,6 +4,7 @@
 #include "menu_main.h"
 #include "search.h"
 #include <chrono>
+#include<string.h>
 #include <random>
 
 int max_depth; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa

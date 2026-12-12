@@ -80,7 +80,7 @@ void generic_draw(void){
 
     float scale_cursor = holding_cursor ? scale_cursor_hold : scale_cursor_base;
     mouse_position.x -= cursor_base.width * scale_cursor/2;
-    mouse_position.y -= cursor_base.height * scale_cursor/2;
+    mouse_position.y -= cursor_base.height * scale_cursor/4;
 
     DrawTextureEx(
         holding_cursor ? cursor_hold : cursor_base, 
