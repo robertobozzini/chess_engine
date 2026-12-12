@@ -8,6 +8,7 @@
 
 extern int max_depth;
 extern int max_check_rep;
+extern bool limited_check_rep;
 
 extern std::atomic<int> search_gen;
 

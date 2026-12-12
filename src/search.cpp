@@ -9,6 +9,7 @@
 
 int max_depth; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
 int max_check_rep;//max repetition of checks in try moves
+bool limited_check_rep=0;
 
 constexpr bool measure_dt=0;//measure time for moves in bot
 
@@ -205,14 +206,15 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		}
 	}
 	check_rep+=ischeck?1:0;
-	const bool ext= (hypot_legality.checkers != 0) && 
+	const bool ext= (hypot_legality.checkers != 0UL) && 
 					(!only_captures || check_rep <= max_check_rep);
-
+	bool skip;
 	for(Move& move: moves){
 		if(id != search_gen)
 			break;//stop searching
-
-		if(only_captures && ((move.flag!=CAPTURE && !ext) || check_rep>=max_check_rep))//se sono gia a max_depth e non è cattura ignoro
+		
+		skip = limited_check_rep && check_rep>=max_check_rep;
+		if(only_captures && ((move.flag!=CAPTURE && !ext) || skip))//se sono gia a max_depth e non è cattura ignoro
 		 	continue;
 		
 		checked = 1;

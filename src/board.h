@@ -37,6 +37,9 @@ struct Position {
 	int end_game; //0 = no end game, 1 = tie, 2 = checkmate
 
 	uint64_t key; //zobrist hash della posizione
+
+	uint8_t nmoves_50mv_rule;
+
 };
 
 

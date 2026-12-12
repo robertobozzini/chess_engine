@@ -178,8 +178,11 @@ void board_reset(void){
 	std::srand(std::time(nullptr));
 
 	//max_check_rep = 2*max_depth;
-	max_check_rep=INT32_MAX;
-
+	//if(limited_check_rep)
+	if(limited_check_rep)
+		max_check_rep=12*max_depth;
+	else
+		max_check_rep=INT32_MAX;
 }
 
 void board_init(void){
@@ -202,6 +205,7 @@ void board_init(void){
 	startingp.all = startingp.occ[0] | startingp.occ[1];
 	startingp.castling=15;
 	startingp.key = zob_key(startingp);
+	startingp.nmoves_50mv_rule=0;
 
 	//buttons
 	game_buttons_init();
@@ -268,13 +272,18 @@ void apply_move(Position &state, const Move &mv){
 	clear_board_piece(state, turn, mv.from, mv.piece);
 	set_board_piece(state, turn, mv.to, (mv.promo!= EMPTY)? mv.promo : mv.piece);
 
-	if(mv.flag == EN_PASSANT) 
+	if(mv.flag == EN_PASSANT)
 		clear_board_piece(state, !turn, mv.to + (turn ? -8 : 8), PAWN);
 	else if(mv.flag == CASTLE){
 		bool kingside = mv.to > mv.from; //long or short?
 		clear_board_piece(state, turn, kingside ? mv.from+3 : mv.from-4, ROOK);
 		set_board_piece(state, turn, kingside ? mv.from+1 : mv.from-1, ROOK);
 	}
+	
+	if(mv.flag==CAPTURE || mv.piece==PAWN)
+		state.nmoves_50mv_rule=0;
+	else 
+		state.nmoves_50mv_rule++;
 
 }
 
