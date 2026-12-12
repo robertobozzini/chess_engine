@@ -1,2 +1,7 @@
 src/exe
 todo.txt
+src/exe
+todo.txt
+build*/
+/chess
+/chess.exe
