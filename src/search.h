@@ -19,7 +19,10 @@ struct TTEntry{
     //data = valore, profondità, tipo e mossa
 };
 enum{ TT_EXACT, TT_LOWER, TT_UPPER };
-//void sort_moves(std::vector<Move>& moves);
+
+extern uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
+void zobrist_init();
+uint64_t zob_key(const Position&);
 
 float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep, bool evasion);
 

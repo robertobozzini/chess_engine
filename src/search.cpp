@@ -5,11 +5,12 @@
 #include "menu_main.h"
 #include "search.h"
 #include <chrono>
+#include <random>
 
 int max_depth; //max search depth (half turns) -> mettere even cosi piuttosto di blunderare non fa
 int max_check_rep;//max repetition of checks in try moves
 
-constexpr bool measure_dt=1;//measure time for moves in bot
+constexpr bool measure_dt=0;//measure time for moves in bot
 
 std::atomic<int>search_gen{0};
 std::atomic<bool> bot_ready;
@@ -28,6 +29,45 @@ constexpr int TT_BITS = 22;//(2^20 * 16) B * 4 = 16*4 MB = 64 MB
 constexpr uint64_t TT_MASK = (1ULL<<TT_BITS)-1;//22 bit piu piccoli della chiave (da 0 a 121)
 
 static TTEntry tt[1ULL<<TT_BITS];//TRANSITION TABLE
+
+uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
+
+void zobrist_init(){
+	std::mt19937_64 rng(0x9E3779B97F4A7C15ULL);//fixed seed.
+
+	for(auto &c: zob_piece) 
+		for(auto &p: c) 
+			for(auto &sq: p) 
+				sq = rng();//per ogni pezzo di un certo colore in una certa casa c'è una chiave corrispondente
+	
+	for(int i=1;i<16;i++) //key for all castle possibilities: WK = 1, WQ = 2, BK = 4, BQ = 8 
+		zob_castle[i] = rng();//zob_castle[0] =0 (no xor)
+	
+	for(auto &e: zob_ep) 
+		e = rng();//en passant: one for each coloumn
+
+	zob_side = rng();//side to move (key to xor for blacks turn, whites turn is 0: no xor)
+}
+uint64_t zob_key(const Position& p){//ricalcolo da zero: setup e controlli
+	uint64_t key = 0;
+	for(int c=0;c<2;c++){
+		for(int t=PAWN;t<=KING;t++){ 
+			uint64_t bb = p.pieces[c][t]; 
+			while(bb) 
+				key ^= zob_piece[c][t][pop_lsb(bb)]; 
+		}
+	}
+	if(!p.w_to_move) 
+		key ^= zob_side;
+
+	key ^= zob_castle[p.castling];
+	
+	if(p.lastmove.flag == DOUBLE_PUSH) 
+		key ^= zob_ep[p.lastmove.to % 8];
+	
+	return key;
+}
+
 
 static float to_tt(float s, int d){ 
 	return s > MATE/2 ? s + d : s < -MATE/2 ? s - d : s; 
@@ -138,8 +178,7 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		}
 	}
 
-	//float (*best)(float a, float b);
-	//best = (state.w_to_move)?std::fmaxf:std::fminf;
+
 	sort_moves(moves, state.w_to_move, !only_captures);
 	bool checked = 0;
 	Move bestm = emptymv; 
@@ -194,7 +233,6 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 			beta = std::min(ris, beta);
 		}
 
-		//ris = best(ris, val_move);
 		if(alpha>=beta)
 			break;
 	}
@@ -208,8 +246,6 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		ris = evaluate_pos(state);
 
 	hist.pop_back();
-	//state = record[record.size()-1];//sistemo lo stato
-	
 
 	if(checked && !only_captures){
 		//encode data
@@ -309,12 +345,12 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 
 	if(id == search_gen){
 
-		//std::cout<<"ris from this move: "<<best<<" turn: "<<state.w_to_move<<std::endl;
 		bot_move = (eq_moves.empty())? emptymv: eq_moves[rand()%((int)eq_moves.size())];//why is it making bad moves?
 		bot_ready = true;
 
 		if(settings[EVAL]) 
 			target_eval_val = best;
+
 		if(measure_dt){
 			double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 			long long moves_s = 1000*nmoves/(ms);
@@ -328,7 +364,6 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 
 void bot_asyinc(const Position& state, const Legality &leg){
 	int id = ++search_gen;
-	//std::cout<<"start of search: "<<id<<std::endl;
 	std::thread([state, leg, id, hist = record]() mutable{
 		bot_ready = false;
 		bot_move = emptymv;

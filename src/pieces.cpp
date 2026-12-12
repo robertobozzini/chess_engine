@@ -3,25 +3,26 @@
 #include "game_main.h"
 #include "menu_main.h"
 #include "board_features.h"
+
 Texture2D texall[2][6];
 
 float piece_value[7] = {1.0f,3.0f,3.2f,5.0f,9.0f,1500.0f,0.0f};
-float scalepiece = 0.5f;
+float scalepiece = 0.3f;
 
 void load_pieces_textures(void){
-    texall[0][0] = LoadTexture("../images/bp.png");
-	texall[0][1] = LoadTexture("../images/bn.png");
-	texall[0][2] = LoadTexture("../images/bb.png");
-	texall[0][3] = LoadTexture("../images/br.png");
-	texall[0][4] = LoadTexture("../images/bq.png");
-	texall[0][5] = LoadTexture("../images/bk.png");
+    texall[0][0] = LoadTexture("../images/textures/bP.png");
+	texall[0][1] = LoadTexture("../images/textures/bN.png");
+	texall[0][2] = LoadTexture("../images/textures/bB.png");
+	texall[0][3] = LoadTexture("../images/textures/bR.png");
+	texall[0][4] = LoadTexture("../images/textures/bQ.png");
+	texall[0][5] = LoadTexture("../images/textures/bK.png");
 	
-	texall[1][0] = LoadTexture("../images/wp.png");
-	texall[1][1] = LoadTexture("../images/wn.png");
-	texall[1][2] = LoadTexture("../images/wb.png");
-	texall[1][3] = LoadTexture("../images/wr.png");
-	texall[1][4] = LoadTexture("../images/wq.png");
-	texall[1][5] = LoadTexture("../images/wk.png");
+	texall[1][0] = LoadTexture("../images/textures/wP.png");
+	texall[1][1] = LoadTexture("../images/textures/wN.png");
+	texall[1][2] = LoadTexture("../images/textures/wB.png");
+	texall[1][3] = LoadTexture("../images/textures/wR.png");
+	texall[1][4] = LoadTexture("../images/textures/wQ.png");
+	texall[1][5] = LoadTexture("../images/textures/wK.png");
 }
 
 uint64_t pawn_mv[2][64], pawn_att[2][64], knight_att[64], king_att[64], ray[8][64]; //attack tables
@@ -250,12 +251,13 @@ uint64_t find_moves(const Position &state, const Legality &L, uint8_t piece, int
 		}//piece is pinned-> can move only in the diagonal (or line) of the pin
 		moves_table = moves_table & L.check_mask;
 	}
+
 	if(piece == PAWN && state.lastmove.flag == DOUBLE_PUSH){//en passant: checks legality in it for itself
-		int epsq  = (state.lastmove.from + state.lastmove.to) / 2; //"arrival" square: behind captured pawn	
+		int epsq  = (state.lastmove.from + state.lastmove.to)/2; //"arrival" square: behind captured pawn	
 		int capsq = state.lastmove.to;//captured pawn
-		bool adjacent = pawn_att[turn][sq] & (1ULL<<epsq); //if i can attack the arrival square that means im to its side
+		bool adjacent = pawn_att[turn][sq] & (1ULL<<epsq);//if i can attack the arrival square that means im to its side
 		if(adjacent){
-			uint64_t occ_after = (state.all & ~(1ULL<<sq) & ~(1ULL<<capsq)) | (1ULL<<epsq); //try board
+			uint64_t occ_after = (state.all & ~(1ULL<<sq) & ~(1ULL<<capsq)) | (1ULL<<epsq);//try board
 
 			uint64_t king_attackers = attackers(state, L.ksq, !turn, occ_after) & ~(1ULL<<capsq); //check if legal manually
 			if(king_attackers == 0) moves_table |= 1ULL<<epsq; //legal
@@ -266,8 +268,6 @@ uint64_t find_moves(const Position &state, const Legality &L, uint8_t piece, int
 	//moves_table =  moves_table 
 	return moves_table;
 }
-
-
 
 void draw_piece(bool turn, uint8_t piece, Vector2 pos){
 

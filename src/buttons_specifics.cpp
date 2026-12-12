@@ -86,7 +86,6 @@ void take_back_move(void){
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
 	bot_turn = bot_turn || settings[ONLYBOT];
 
-	//if(only_bot)sleep(0.4);
 	if(bot_turn){
 		bot_asyinc(currentp, current_legality);
 

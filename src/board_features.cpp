@@ -5,7 +5,6 @@
 #include "board_features.h"
 #include "evaluation.h"
 #include "buttons.h"
-#include "buttons_specifics.h"
 #include "search.h"
 
 
@@ -27,7 +26,6 @@ void handle_turn(int sq){
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
 	bot_turn = bot_turn || settings[ONLYBOT];
 
-	//if(only_bot) sleep(0.4);
 	if(bot_turn)//bots turn
 	{
 		if(firstmove)//first move
@@ -48,7 +46,6 @@ void handle_turn(int sq){
 				if(sq == (promosq + (p-1)*shift_constant)){
 					//im on that square
 					mv.promo = p;
-					//currentp.choosing = 0;
 					choosing = 0;
 					change_turn(mv);
 					break;
@@ -59,7 +56,7 @@ void handle_turn(int sq){
 		return;
 	}
 
-		//cout<<"ti trovi in "<<board_pos.x<<" "<<board_pos.y<<" al quadrato n "<<sq<<endl;
+
     //handle del pezzo in mano
     if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && is_occ(currentp.occ[currentp.w_to_move], sq)){//sicuramente non avevo pezzi in mano
         held_piece = currentp.type_on[sq];
@@ -100,12 +97,7 @@ void handle_mouse(void){
 	}
 
 	if(bot_ready){
-		//bot_ready = false;
-		//std::cout<<"bot è pronto"<<std::endl;
 		change_turn(bot_move);
-		//bot_move = emptymv;
-		//if(only_bot)return;
-		
 	}
 	if(settings[ONLYBOT]){
 		if(firstmove){
@@ -180,8 +172,6 @@ bool handle_features(void){
 	handle_mouse();
 
 	return lobby_button.state;
-	//return false;
-	
 }
 
 

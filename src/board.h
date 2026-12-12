@@ -33,17 +33,13 @@ struct Position {
     uint8_t  type_on[64]; 
     bool w_to_move; //white to move?
     uint8_t castling; 
-    //int8_t enpas_sq; //casa di en passant: -1 se nessuna
-    //uint8_t halfmove; 
 	Move lastmove;
 	int end_game; //0 = no end game, 1 = tie, 2 = checkmate
 
 	uint64_t key; //zobrist hash della posizione
 };
 
-extern uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
-void zobrist_init();
-uint64_t zob_key(const Position&);
+
 
 extern bool choosing;
 extern Position startingp;
@@ -63,7 +59,7 @@ inline int lsb(uint64_t bb) {
 	if(bb == 0)
 		return NO_SQ;//thecnically its -1 but i cant
 	return __builtin_ctzll(bb); 
-}//HAVE TO CHECK ITS NOT 64 when i use it: almost impossible but who knows -> possible if no pieces of a type
+}
 inline int msb(uint64_t bb) { 
 	if(bb == 0)
 		return NO_SQ;//this time its correct
@@ -107,7 +103,6 @@ Move build_move(const Position &s, int from, int to);
 void apply_move(Position &p, const Move &m);
 
 void change_turn(const Move &m);
-// void change_turn_bot(Position& state, Legality &L, const Move &new_move, const std::vector<Move>&moves);
 void board_draw(void);
 
 #endif // CHESSBOARD_H

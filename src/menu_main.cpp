@@ -35,7 +35,6 @@ void menu_init(void){
 	logo_position.y=0;
 	
 	menu_section = 0;
-	//uiFont = LoadFontEx("../Fonts/Inter/static/Inter_28pt-SemiBold.ttf", fontsize, NULL, 0);
 
     buttons_init();
     //start button -> schermata con impostazioni e altro

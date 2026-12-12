@@ -111,8 +111,6 @@ void buttons_init(void){
     button_pos.x = ScreenWidth*3.0f/4.0f - button_size.x/2.0f;
     uiFont = LoadFontEx("../Fonts/Inter/static/Inter_28pt-Bold.ttf", fontsize, NULL, 0);
 
-
-    //button_pos.y += 2.0f*button_size.y;
     tmp.init(button_pos, button_size,"Playing as White", fontsize, uiFont, turn_button);
     menu_buttons.push_back(tmp);
 

@@ -1,6 +1,4 @@
-gen:
-    sistemo presentazione (foto ecc)
-    
+gen:    
     ricontrollo architettura
     
     mettere eseguibile anche per windows
@@ -14,28 +12,22 @@ menu:
     
     
 game:
-    sistemo extended search per scacchi (con un max)
 
-    gestisco passed pawns
-
-    fare che piu verso endgame avvantaggia re ad andare verso re nemico se sta vincendo (e cerca di far andare il re nemico verso i bordi)
-    e viceversa
-
-    faccio TT e Zobrist Hashing
-
-    null move pruning e late move reductions
+    favorisco passed pawns: cerco di pusharle
 
     metto conteggio pezzi generale in game: array[2][6]: per ogni colore quanti e quali pezzi hanno catturato
 
     rappresentazione grafica di conteggio pezzi
 
-    ricontrollo: polish e end_game e gestione record per bot
 
-    faccio script per provare posizioni (e script per creare posizioni(?) sia random sia non)
+
+maybe:
+    null move pruning e late move reductions
+
+    faccio script per provare posizioni (e script per creare posizioni(?) sia random sia non)->utile per testing vario
 
     implemento aperture
-    
+
 
 debug:
-    sistemare che a fine game tende a fare blunder
-    ottimizzo movegen per captures
+    sistemo tendenza a pareggio.

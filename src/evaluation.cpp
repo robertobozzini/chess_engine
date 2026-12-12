@@ -88,7 +88,7 @@ int check_endgame(const Legality& L, const std::vector<Move>& moves, const std::
 			
 	}
 	//tie by insufficient material:
-	//hist[hist.size()-1] is current
+
 	if(insufficient_material(hist[hist.size()-1]))
 		return TIE;
 
@@ -281,8 +281,6 @@ void mtx_init(void){
 				*mtx_mg = king_mg;
 				*mtx_eg = king_eg;
 		}
-		// pos_mtx[0][piece][MID_GAME] = invert_mtx(pos_mtx[1][piece][MID_GAME]);
-		// pos_mtx[0][piece][END_GAME] = invert_mtx(pos_mtx[1][piece][END_GAME]);
 	}
 	fast_init();
 }
@@ -290,13 +288,14 @@ void mtx_init(void){
 int max_npieces = 32;
 
 float evaluate_pos(Position& state){
+
 	float mg = 0.0f, eg = 0.0f;
 	for(int c=0;c<2;c++){
 		for(int piece=PAWN; piece<=KING; piece++){
 			uint64_t board = state.pieces[c][piece];
 			while(board){
 				int sq = pop_lsb(board);
-				mg += fast_mg[c][piece][sq];
+				mg += fast_mg[c][piece][sq];//position value
 				eg += fast_eg[c][piece][sq];
 			}
 		}
@@ -304,15 +303,13 @@ float evaluate_pos(Position& state){
 	int npieces = __builtin_popcountll(state.all);
 	float ris = (mg*(float)npieces + eg*(float)(max_npieces - npieces)) / (float)max_npieces;//media pesata una volta sola
 
-	//uint64_t coloumn=between[A1][H1];//svantaggia doppie pedine
-	//cout<<"prima di svantaggio: "<<ris;
+	//doubled pawns
 	for(int i=0;i<8;i++){
 		ris+=((float)std::max(0,__builtin_popcountll(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
 		ris-=((float)std::max(0, __builtin_popcountll(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
 	}
-	//cout<<" dopo svantaggio: "<<ris<<endl;
 
-	//sviluppo: ogni cavallo/alfiere ancora a casa costa 0.10, sfuma verso il finale
+	//bonus for developing pieces
 	const uint64_t HOME_W = (1ULL<<1)|(1ULL<<2)|(1ULL<<5)|(1ULL<<6);//b1 c1 f1 g1
 	const uint64_t HOME_B = (1ULL<<57)|(1ULL<<58)|(1ULL<<61)|(1ULL<<62);//b8 c8 f8 g8
 
@@ -320,8 +317,7 @@ float evaluate_pos(Position& state){
 	int home_b = __builtin_popcountll((state.pieces[0][KNIGHT] | state.pieces[0][BISHOP]) & HOME_B);
 	ris -= 0.10f * (home_w - home_b) * (float)npieces / (float)max_npieces;
 
-	//ora devo fare che differenza a inizio game vale MENO di a fine game:
-	//moltiplico per 2-(npieces)/maxnpieces
+	//bonus for having more moves
 	ris+=mobility_diff(state);
 
 	float mat = 0.0f;//material value
@@ -330,26 +326,29 @@ float evaluate_pos(Position& state){
 
 	if(npieces<=14 && fabs(mat)>1.5){
 
-		int wk = lsb(state.pieces[1][KING]);
-		int bk = lsb(state.pieces[0][KING]);
+		int wk_pos = lsb(state.pieces[1][KING]);
+		int bk_pos = lsb(state.pieces[0][KING]);
 
-		int loser = (mat > 0) ? bk : wk;
+		int loser = (mat > 0) ? bk_pos : wk_pos;
 		int lf = loser & 7;
 		int lr = loser >> 3;
-		int cmd = std::max(3-lf, lf-4) + std::max(3-lr, lr-4);//distanza dal centro: 0 centro .. 6 angolo
-		int md = abs((wk&7)-(bk&7)) + abs((wk>>3)-(bk>>3));//distanza Manhattan fra i re
-		float bonus = (0.15f*cmd + 0.06f*(14-md)) * std::min(1.0f, (14-npieces)/8.0f);
+		
+		int center_d = std::max(3-lf, lf-4) + std::max(3-lr, lr-4);//distance from the center of the board
+		int manh_d = abs((wk_pos&7)-(bk_pos&7)) + abs((wk_pos>>3)-(bk_pos>>3));//Manhattan distance
+		float bonus = (0.15f*center_d + 0.06f*(14-manh_d)) * std::min(1.0f, (14-npieces)/8.0f);
 		ris += (mat > 0) ? bonus : -bonus;
 	
 	}
 	
-	ris*=(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val);//magari così: a inizio game vale 1, a fine game tende verso 2. 
-	//-> se sei in vantaggio cerchi di scambiare
+
+	ris*=(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val);
+	//in endgame a slight advantage has more value
 
 	return ris;
 }
 
-float move_pst_gain(const Move& m, bool white){//quanto la mossa migliora la tabella posizionale (mid game), per chi muove
+float move_pst_gain(const Move& m, bool white){
+	//how much this move changes the positional value
 	int c = white ? 1 : 0;
 	float d = fast_mg[c][m.piece][m.to] - fast_mg[c][m.piece][m.from];
 	return white ? d : -d;
@@ -362,13 +361,11 @@ void eval_bar_draw(){
 	
 	float barheight = chessboardsize;
 	float barwidth = squaresize/2;
-	//lo spostamento dovrebbe essere a livello logaritmico es log(|val|) o boh, comunque su un totale di 100 - 100
+	
 	eval_val += (target_eval_val - eval_val) * eval_speed * GetFrameTime();//si avvicina a target_eval_val
 	
 	if(fabs(target_eval_val - eval_val) < 0.05f)
 		eval_val = target_eval_val;
-
-	//eval_val=(eval_val/3.0f);
 
 	float barprop;// tra -1 e +1, indica quanto verso un lato va la riga
 	if(fabs(eval_val)>1000.0f)//se è matto praticamente (capisco come gestirlo poi) !!!
@@ -388,9 +385,7 @@ void eval_bar_draw(){
 	
 	if(pixelsplit != 0)DrawRectangle(barpos.x, barpos.y + whiteheight, barwidth, pixelsplit*barheight, WHITE);
 
-	// //ora disegno il numero stesso: target_eval_val
-	// char buffer[32]; // Buffer pre-allocato
-	// float val=target_eval_val;
+	//draw of target_eval_val: evaluation
 	float posx,posy;
 	posx = barpos.x + barwidth/2.0f;
 	posy = barpos.y + barheight/2.0f;
@@ -400,7 +395,7 @@ void eval_bar_draw(){
 	posy-=(float)size/2.0f;
 
 	std::ostringstream oss;
-	oss << showval; // Es: 3.00f -> "3", 2.50f -> "2.5", 3.14f -> "3.14"
+	oss << showval; 
 	std::string text = oss.str();
 	if(fabs(target_eval_val)>1000.0f){
 		text = "M";
@@ -408,10 +403,7 @@ void eval_bar_draw(){
 	
 
 	posx -= (float)MeasureText(text.c_str(), size)/2.0f;
-	//devo togliere grandezza del testo.
 
-	//devo sistemare il numero di cifre significative
-	
 	DrawText(text.c_str(), posx, posy, size, BLACK);
 	
 }

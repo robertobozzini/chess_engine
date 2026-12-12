@@ -6,12 +6,9 @@
 #include "evaluation.h"
 #include "buttons.h"
 #include "search.h"
-#include <random>
+
 
 using namespace std;
-
-//if true the bot plays against itself
-
 
 Vector2 corner;
 int squaresize, chessboardsize;
@@ -20,43 +17,6 @@ bool choosing;
 
 int end_game = NO_ENDG;
 
-uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
-
-void zobrist_init(){
-	std::mt19937_64 rng(0x9E3779B97F4A7C15ULL);//fixed seed.
-
-	for(auto &c: zob_piece) 
-		for(auto &p: c) 
-			for(auto &sq: p) 
-				sq = rng();//per ogni pezzo di un certo colore in una certa casa c'è una chiave corrispondente
-	
-	for(int i=1;i<16;i++) //key for all castle possibilities: WK = 1, WQ = 2, BK = 4, BQ = 8 
-		zob_castle[i] = rng();//zob_castle[0] =0 (no xor)
-	
-	for(auto &e: zob_ep) 
-		e = rng();//en passant: one for each coloumn
-
-	zob_side = rng();//side to move (key to xor for blacks turn, whites turn is 0: no xor)
-}
-uint64_t zob_key(const Position& p){//ricalcolo da zero: setup e controlli
-	uint64_t key = 0;
-	for(int c=0;c<2;c++){
-		for(int t=PAWN;t<=KING;t++){ 
-			uint64_t bb = p.pieces[c][t]; 
-			while(bb) 
-				key ^= zob_piece[c][t][pop_lsb(bb)]; 
-		}
-	}
-	if(!p.w_to_move) 
-		key ^= zob_side;
-
-	key ^= zob_castle[p.castling];
-	
-	if(p.lastmove.flag == DOUBLE_PUSH) 
-		key ^= zob_ep[p.lastmove.to % 8];
-	
-	return key;
-}
 
 //BOARD CHANGE OPERATIONS
 
@@ -107,8 +67,6 @@ Vector2 invert_coord(Vector2 coord){
 int coord_to_sq(Vector2 coord){//qualcosa di sbagliato
 	int row = coord.y;
 	int col = coord.x;
-	//roba
-	//coords 0 =
 	int sq = (7-row)*8 + col;
 	return sq;
 }
@@ -144,12 +102,6 @@ Position emptyp;
 Move emptymv;
 
 void set_starting_pos(bool color){
-	//devo fare cosa simmetrica rispetto alla riga in messo: row = 0 = 7-> media e 3.5
-	//0 -> 7
-	//1 -> 6
-	//a -> (7-a)
-	//ovviamente io vado su tutto non solo questo
-	//quindi 7-> 8*7 ? peso
 
 	int sq, piece;
 	piece = PAWN;
@@ -216,8 +168,6 @@ void board_reset(void){
 	current_legality = legality(currentp);
 	choosing = 0;
 
-	//currentp.end_game = NO_ENDG;
-	
 	lobby_button.state = 0;
 	restart_button.state = 0;
 	
@@ -231,23 +181,13 @@ void board_reset(void){
 
 	std::srand(std::time(nullptr));
 
-	max_check_rep = 2*max_depth;
+	//max_check_rep = 2*max_depth;
+	max_check_rep=INT32_MAX;
 
 }
 
 void board_init(void){
-		
-    corner.y=(ScreenHeight)/9;
-	squaresize=corner.y;
-	corner.y/=2;
-	chessboardsize=squaresize*8;
-	corner.x = (ScreenWidth - chessboardsize ) - corner.y;
-	
 
-	load_pieces_textures();
-	att_tables_init();
-	zobrist_init();
-	mtx_init();
 	
 	//starting pos assign
 	for(int i=0;i<64;i++){
@@ -288,9 +228,7 @@ Move build_move(const Position &s, int from, int to){
 	else if(diag_to_empty){ flag = EN_PASSANT; captured = PAWN; }
 	else if(castle) flag = CASTLE;
 	else if(captured!=EMPTY) flag = CAPTURE;
-	// if(promotion){
-	// 	choosing = 1;
-	// }
+
 	return Move{from, to, piece, captured, promo, flag};
 }
 
@@ -341,8 +279,6 @@ void apply_move(Position &state, const Move &mv){
 		clear_board_piece(state, turn, kingside ? mv.from+3 : mv.from-4, ROOK);
 		set_board_piece(state, turn, kingside ? mv.from+1 : mv.from-1, ROOK);
 	}
-	//if(zob_key(state) != state.key)cout<<"ERRORE"<<endl;
-
 
 }
 
@@ -370,7 +306,6 @@ void change_turn(const Move &new_move){
 	bot_move = emptymv;
 
 	firstmove = 0;
-	//std::cout<<"turno bot: "<<bot_turn<<" nel turno di colore "<<currentp.w_to_move<<std::endl;
 	if(bot_turn){
 		bot_asyinc(currentp, current_legality);
 	}
@@ -484,7 +419,6 @@ void board_draw(void){
 		DrawRectangle(corner.x, corner.y, chessboardsize, chessboardsize, Fade(RED, transparency));
 
 		//disegno scritta di endgame
-		//endgame_button.text
 		string text;
 		if(currentp.end_game == CHECKMATE){
 			text = (currentp.w_to_move)? "BLACK WINS" : "WHITE WINS";

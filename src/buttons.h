@@ -3,8 +3,6 @@
 
 #include "main.h"
 #include <string>
-// #include "menu_main.h"
-// #include "buttons_specifics.h"
 
 extern int fontsize;
 extern Font uiFont;
