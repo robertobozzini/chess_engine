@@ -101,14 +101,12 @@ Audio is off by default. Turn it on in the settings screen.
 
 ## Status
 
-Work in progress. I am refactoring an earlier, class-based version (branch [`old`](https://github.com/robertobozzini/chess_engine/tree/old)) to improve performance and software architecture.
+Pretty much done, although i might add some other things, such as:
 
-Next steps:
-- Cleaner split between engine and interface
 - Passed pawn evaluation
-- Null move pruning and late move reductions
 - Opening book
 - 50-move rule
+- Null move pruning and late move reductions
 
 ## Credits and license
 
