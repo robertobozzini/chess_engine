@@ -4,11 +4,11 @@
 static Sound s_move, s_capt, s_cast, s_check, s_end;
 
 void load_audio(void){
-    s_move = LoadSound("../Assets/sounds/move.wav");
-    s_capt = LoadSound("../Assets/sounds/capture.wav");
-    s_cast = LoadSound("../Assets/sounds/castle.wav");
-    s_check = LoadSound("../Assets/sounds/check.wav");
-    s_end = LoadSound("../Assets/sounds/end.wav");
+    s_move = LoadSound("Assets/sounds/move.wav");
+    s_capt = LoadSound("Assets/sounds/capture.wav");
+    s_cast = LoadSound("Assets/sounds/castle.wav");
+    s_check = LoadSound("Assets/sounds/check.wav");
+    s_end = LoadSound("Assets/sounds/end.wav");
 }
 
 void move_audio_play(const Move &move, bool ischeck, bool ended){

@@ -10,7 +10,7 @@ using namespace std;
 
 uint8_t held_piece;// = EMPTY;//empty
 int held_piece_sq;// = NO_SQ;
-Vector2 st_arrow_pos = (Vector2){-1,-1};
+Vector2 st_arrow_pos = Vector2{-1,-1};
 set<pair<Vector2,Vector2>>arrows;
 float scale_arrow_width = 0.15f;
 
@@ -67,7 +67,7 @@ void handle_turn(int sq){
 			red_squares = 0ULL;
 			arrows.clear();
 		}
-		u_int64_t legal_moves = find_moves(currentp, current_legality, held_piece, held_piece_sq);
+		uint64_t legal_moves = find_moves(currentp, current_legality, held_piece, held_piece_sq);
 		bool legal_move = is_occ(legal_moves, sq);
 		
 		if(legal_move){//moves
@@ -154,7 +154,7 @@ void handle_mouse(void){
 		}
 		
 			
-        st_arrow_pos=(Vector2){-1,-1};
+        st_arrow_pos=Vector2{-1,-1};
     }
 
 	

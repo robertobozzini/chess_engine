@@ -23,8 +23,8 @@ void menu_init(void){
     //carica le texture, font, ecc della sezione menu
     //inizializza la sezione menu
     
-	background = LoadTexture("../Assets/images/background.png");
-	logo = LoadTexture("../Assets/images/LOGO.png");
+	background = LoadTexture("Assets/images/background.png");
+	logo = LoadTexture("Assets/images/LOGO.png");
 	
 	scaleX = (float)GetScreenWidth() / background.width;
 	scaleY = (float)GetScreenHeight() / background.height;
@@ -68,7 +68,7 @@ void menu_drawer(void){
 	
 	DrawTextureEx(
 		background,
-		(Vector2){0, 0},
+		Vector2{0, 0},
 		0,
 		maxscale,
 		LIGHTGRAY

@@ -4,13 +4,12 @@
 #include "main.h"
 #include "buttons.h"
 
-using namespace std;
 
 enum Setting { PLAY, TURN, BOT, EVAL, AUDIO, ONLYBOT };
 
 extern Texture2D logo;
 
-extern vector<Button>menu_buttons;
+extern std::vector<Button>menu_buttons;
 extern Button start_button_obj;
 
 extern bool menu_section; //0 = start 1 = settings

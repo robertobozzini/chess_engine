@@ -316,7 +316,7 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 
 	std::vector<Move>eq_moves;
 	//to make some random moves
-	int npieces = __builtin_popcountll(state.all);
+	int npieces = std::__popcount(state.all);
 	
 	const float eps = 0.03f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
 	

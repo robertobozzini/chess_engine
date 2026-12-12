@@ -3,7 +3,6 @@
 #include "main.h"
 #include "board.h"
 #include "pieces.h"
-#include<thread>
 #include<atomic>
 
 enum endgame: int{

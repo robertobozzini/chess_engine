@@ -1,11 +1,7 @@
 gen:    
     ricontrollo architettura
-    
-    mettere eseguibile anche per windows
 
     faccio in modo che exe funzioni sia da dentro src sia da fuori (?se si puo, per vers. finale sempre da fuori)
-
-    metto suoni
 
 
 menu:

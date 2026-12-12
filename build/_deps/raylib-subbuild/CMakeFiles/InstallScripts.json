@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/roberto-bozzini/informatica/Cpp/raylib/chess_engine/build/_deps/raylib-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

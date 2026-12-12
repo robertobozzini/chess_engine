@@ -9,19 +9,19 @@ float piece_value[7] = {1.0f,3.0f,3.2f,5.0f,9.0f,1500.0f,0.0f};
 float scalepiece = 0.3f;
 
 void load_pieces_textures(void){
-    texall[0][0] = LoadTexture("../Assets/images/textures/bP.png");
-	texall[0][1] = LoadTexture("../Assets/images/textures/bN.png");
-	texall[0][2] = LoadTexture("../Assets/images/textures/bB.png");
-	texall[0][3] = LoadTexture("../Assets/images/textures/bR.png");
-	texall[0][4] = LoadTexture("../Assets/images/textures/bQ.png");
-	texall[0][5] = LoadTexture("../Assets/images/textures/bK.png");
+    texall[0][0] = LoadTexture("Assets/images/textures/bP.png");
+	texall[0][1] = LoadTexture("Assets/images/textures/bN.png");
+	texall[0][2] = LoadTexture("Assets/images/textures/bB.png");
+	texall[0][3] = LoadTexture("Assets/images/textures/bR.png");
+	texall[0][4] = LoadTexture("Assets/images/textures/bQ.png");
+	texall[0][5] = LoadTexture("Assets/images/textures/bK.png");
 	
-	texall[1][0] = LoadTexture("../Assets/images/textures/wP.png");
-	texall[1][1] = LoadTexture("../Assets/images/textures/wN.png");
-	texall[1][2] = LoadTexture("../Assets/images/textures/wB.png");
-	texall[1][3] = LoadTexture("../Assets/images/textures/wR.png");
-	texall[1][4] = LoadTexture("../Assets/images/textures/wQ.png");
-	texall[1][5] = LoadTexture("../Assets/images/textures/wK.png");
+	texall[1][0] = LoadTexture("Assets/images/textures/wP.png");
+	texall[1][1] = LoadTexture("Assets/images/textures/wN.png");
+	texall[1][2] = LoadTexture("Assets/images/textures/wB.png");
+	texall[1][3] = LoadTexture("Assets/images/textures/wR.png");
+	texall[1][4] = LoadTexture("Assets/images/textures/wQ.png");
+	texall[1][5] = LoadTexture("Assets/images/textures/wK.png");
 }
 
 uint64_t pawn_mv[2][64], pawn_att[2][64], knight_att[64], king_att[64], ray[8][64]; //attack tables
@@ -33,7 +33,7 @@ uint64_t between[64][64], line[64][64];//between: squares within the line a-b, l
 
 static void add_if_in(uint64_t& bb, int col, int row){
 	//if(row<0 || row>=8 || col<0 || col>=8)return;
-	Vector2 pos = (Vector2){(float)col,(float)row};
+	Vector2 pos = Vector2{(float)col,(float)row};
 	if(!in_board(pos))return;
 
 	int sq = coord_to_sq(pos);
@@ -81,7 +81,7 @@ void att_tables_init(void){
 		auto [ac,ar] = sq_to_coord(a);
 		for(int dir=E; dir<=SW; dir++){
 			uint64_t acc = 0;
-			Vector2 pos = Vector2Add((Vector2){ac,ar}, directions[dir]);
+			Vector2 pos = Vector2Add(Vector2{ac,ar}, directions[dir]);
 			while(in_board(pos)){
 				int b = coord_to_sq(pos);
 				between[a][b] = acc;
@@ -148,7 +148,7 @@ Legality legality(const Position &state){
 			ris.pinned |= blockers;
 		}
 	}
-	int n = __builtin_popcountll(ris.checkers);
+	int n = std::__popcount(ris.checkers);
 	ris.check_mask = (n==0) ? ~0ULL //no checkers
 	             : (n==1) ? (ris.checkers | between[ris.ksq][lsb(ris.checkers)]) //1 checker: can block
 	             : 0ULL; //multiple checks: have to move
@@ -177,9 +177,9 @@ uint64_t find_moves(const Position &state, const Legality &L, uint8_t piece, int
 			col =tmp.x; row = tmp.y;
 			int nsq1, nsq2; 
 			row = (turn)? row-1:row+1;
-			nsq1 = coord_to_sq((Vector2){col,row});
+			nsq1 = coord_to_sq(Vector2{col,row});
 			row = (turn)? row-1:row+1;
-			nsq2 = coord_to_sq((Vector2){col,row});
+			nsq2 = coord_to_sq(Vector2{col,row});
 
 			if(is_occ(state.all, nsq1) && is_occ(moves_table, nsq2)){
 				//devo rimediare

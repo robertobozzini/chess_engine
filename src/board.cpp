@@ -1,5 +1,4 @@
 #include "board.h"
-#include "game_main.h"
 #include "menu_main.h"
 #include "board_features.h"
 #include "pieces.h"
@@ -14,9 +13,6 @@ Vector2 corner;
 int squaresize, chessboardsize;
 
 bool choosing;
-
-int end_game = NO_ENDG;
-
 
 //BOARD CHANGE OPERATIONS
 
@@ -75,7 +71,7 @@ Vector2 sq_to_coord(int sq){
 	int col = sq%8;
 	
 	int row = 7-(sq - col)/8;
-	return (Vector2){(float)col,(float)row};
+	return Vector2{(float)col,(float)row};
 }
 
 Vector2 chessboard_pos(Vector2 abs_pos){
@@ -432,7 +428,7 @@ void board_draw(void){
 			text =  "TIE";
 		}
 
-		Vector2 position = (Vector2){corner.x + chessboardsize/2.0f, corner.y + chessboardsize/2.0f};
+		Vector2 position = Vector2{corner.x + chessboardsize/2.0f, corner.y + chessboardsize/2.0f};
 		
 		int f_size = 90;
 		draw_text(position, text, f_size);

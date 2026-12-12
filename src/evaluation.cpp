@@ -48,7 +48,7 @@ bool insufficient_material(const Position &state){
 	uint64_t N = state.pieces[0][KNIGHT] | state.pieces[1][KNIGHT];
 	uint64_t B = state.pieces[0][BISHOP] | state.pieces[1][BISHOP];
 
-	int minors = __builtin_popcountll(N | B);
+	int minors = std::__popcount(N | B);
 	if(minors <= 1) return true;
 
 	if(!N) return !((B & LIGHT) && (B & ~LIGHT)); 
@@ -63,7 +63,7 @@ int check_endgame(const Legality& L, const std::vector<Move>& moves, const std::
 	//0 = non finisce, 1 = tie, 2 = checkmate per il colore opposto (!w_to_move)
 
 	if(moves.empty()){
-		int n = __builtin_popcountll(L.checkers);
+		int n = std::__popcount(L.checkers);
 		if(n==0)
 			return TIE;
 		else if(n!=0)//stalemate
@@ -71,10 +71,10 @@ int check_endgame(const Legality& L, const std::vector<Move>& moves, const std::
 	}
 
 	int contam = 1;
-	int cur_n = __builtin_popcountll(hist[hist.size()-1].all);
+	int cur_n = std::__popcount(hist[hist.size()-1].all);
 
 	for(int i =0;i<hist.size()-1; i++){
-		if(__builtin_popcountll(hist[i].all) != cur_n) 
+		if(std::__popcount(hist[i].all) != cur_n) 
 			continue;
 		
 		if(same_pos(hist[i], hist[hist.size()-1])){
@@ -98,18 +98,18 @@ static float mobility(const Position& s, bool c){//number of pseudo-legal moves 
 	int nb = 0, r = 0, q=0;
 	
 	for(uint64_t b = s.pieces[c][KNIGHT]; b;) 
-		nb += __builtin_popcountll(knight_att[pop_lsb(b)] & free);
+		nb += std::__popcount(knight_att[pop_lsb(b)] & free);
 	
 	for(uint64_t b = s.pieces[c][BISHOP]; b;) 
-		nb += __builtin_popcountll(bishop_attacks(s.all, pop_lsb(b)) & free);
+		nb += std::__popcount(bishop_attacks(s.all, pop_lsb(b)) & free);
 	
 	for(uint64_t b = s.pieces[c][ROOK]; b;)
-		r += __builtin_popcountll(rook_attacks(s.all, pop_lsb(b)) & free);
+		r += std::__popcount(rook_attacks(s.all, pop_lsb(b)) & free);
 
 	for(uint64_t b = s.pieces[c][QUEEN]; b;){
 		int sq = pop_lsb(b);
-		q += __builtin_popcountll(rook_attacks(s.all, sq) & free);
-		q += __builtin_popcountll(bishop_attacks(s.all, sq) & free);
+		q += std::__popcount(rook_attacks(s.all, sq) & free);
+		q += std::__popcount(bishop_attacks(s.all, sq) & free);
 	}
 	const float nb_mval = 0.03, r_mval = 0.02f, q_mval = 0.02f;
 
@@ -297,21 +297,21 @@ float evaluate_pos(Position& state){
 			}
 		}
 	}
-	int npieces = __builtin_popcountll(state.all);
+	int npieces = std::__popcount(state.all);
 	float ris = (mg*(float)npieces + eg*(float)(max_npieces - npieces)) / (float)max_npieces;//media pesata una volta sola
 
 	//doubled pawns
 	for(int i=0;i<8;i++){
-		ris+=((float)std::max(0,__builtin_popcountll(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
-		ris-=((float)std::max(0, __builtin_popcountll(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
+		ris+=((float)std::max(0,std::__popcount(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
+		ris-=((float)std::max(0, std::__popcount(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
 	}
 
 	//bonus for developing pieces
 	const uint64_t HOME_W = (1ULL<<1)|(1ULL<<2)|(1ULL<<5)|(1ULL<<6);//b1 c1 f1 g1
 	const uint64_t HOME_B = (1ULL<<57)|(1ULL<<58)|(1ULL<<61)|(1ULL<<62);//b8 c8 f8 g8
 
-	int home_w = __builtin_popcountll((state.pieces[1][KNIGHT] | state.pieces[1][BISHOP]) & HOME_W);
-	int home_b = __builtin_popcountll((state.pieces[0][KNIGHT] | state.pieces[0][BISHOP]) & HOME_B);
+	int home_w = std::__popcount((state.pieces[1][KNIGHT] | state.pieces[1][BISHOP]) & HOME_W);
+	int home_b = std::__popcount((state.pieces[0][KNIGHT] | state.pieces[0][BISHOP]) & HOME_B);
 	ris -= 0.10f * (home_w - home_b) * (float)npieces / (float)max_npieces;
 
 	//bonus for having more moves
@@ -319,7 +319,7 @@ float evaluate_pos(Position& state){
 
 	float mat = 0.0f;//material value
 	for(int p=PAWN; p<=QUEEN; p++)
-		mat += piece_value[p]*(float)(__builtin_popcountll(state.pieces[1][p]) - __builtin_popcountll(state.pieces[0][p]));
+		mat += piece_value[p]*(float)(std::__popcount(state.pieces[1][p]) - std::__popcount(state.pieces[0][p]));
 
 	if(npieces<=14 && fabs(mat)>1.5){
 

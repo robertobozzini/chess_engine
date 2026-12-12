@@ -34,8 +34,8 @@ void init(void){
     event_handler = menu_event_handler;
     screen_drawer = menu_drawer;
 
-    cursor_base = LoadTexture("../Assets/images/CursorBase.png");
-	cursor_hold = LoadTexture("../Assets/images/CursorHolding.png");
+    cursor_base = LoadTexture("Assets/images/CursorBase.png");
+	cursor_hold = LoadTexture("Assets/images/CursorHolding.png");
 
     menu_init();
     game_init();
@@ -97,6 +97,7 @@ int main(void)
     InitWindow(ScreenWidth, ScreenHeight, "Chess Engine - Bozzini Roberto");
     InitAudioDevice();
     SetTargetFPS(60);
+    ChangeDirectory(GetApplicationDirectory());
     SetExitKey(KEY_NULL);
 
     //inizializzo il pointer alla funzione di disegno

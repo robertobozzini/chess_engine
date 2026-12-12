@@ -1,0 +1,429 @@
+diff --git a/.gitignore b/.gitignore
+index 62c3439..4bcc326 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1 +1,5 @@
+ src/exe
++
++build/
++/chess
++/chess.exe
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+new file mode 100644
+index 0000000..80f1285
+--- /dev/null
++++ b/CMakeLists.txt
+@@ -0,0 +1,26 @@
++cmake_minimum_required(VERSION 3.16)
++project(chess_engine LANGUAGES C CXX)
++
++set(CMAKE_CXX_STANDARD 20)
++set(CMAKE_CXX_STANDARD_REQUIRED ON)
++if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
++    set(CMAKE_BUILD_TYPE Release)
++endif()
++
++# raylib viene scaricata e compilata insieme al progetto
++include(FetchContent)
++set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
++FetchContent_Declare(raylib
++    GIT_REPOSITORY https://github.com/raysan5/raylib.git
++    GIT_TAG 5.5
++    GIT_SHALLOW TRUE)
++FetchContent_MakeAvailable(raylib)
++
++find_package(Threads REQUIRED)
++
++file(GLOB SOURCES CONFIGURE_DEPENDS src/*.cpp)
++add_executable(chess ${SOURCES})
++target_link_libraries(chess PRIVATE raylib Threads::Threads)
++
++# eseguibile nella root, accanto ad Assets/ ($<1:...> evita la sottocartella Release/ di Visual Studio)
++set_target_properties(chess PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}>")
+diff --git a/src/audio.cpp b/src/audio.cpp
+index 596a585..6315657 100644
+--- a/src/audio.cpp
++++ b/src/audio.cpp
+@@ -4,11 +4,11 @@
+ static Sound s_move, s_capt, s_cast, s_check, s_end;
+ 
+ void load_audio(void){
+-    s_move = LoadSound("../Assets/sounds/move.wav");
+-    s_capt = LoadSound("../Assets/sounds/capture.wav");
+-    s_cast = LoadSound("../Assets/sounds/castle.wav");
+-    s_check = LoadSound("../Assets/sounds/check.wav");
+-    s_end = LoadSound("../Assets/sounds/end.wav");
++    s_move = LoadSound("Assets/sounds/move.wav");
++    s_capt = LoadSound("Assets/sounds/capture.wav");
++    s_cast = LoadSound("Assets/sounds/castle.wav");
++    s_check = LoadSound("Assets/sounds/check.wav");
++    s_end = LoadSound("Assets/sounds/end.wav");
+ }
+ 
+ void move_audio_play(const Move &move, bool ischeck, bool ended){
+diff --git a/src/board.cpp b/src/board.cpp
+index e2abe74..b31f55e 100644
+--- a/src/board.cpp
++++ b/src/board.cpp
+@@ -75,7 +75,7 @@ Vector2 sq_to_coord(int sq){
+ 	int col = sq%8;
+ 	
+ 	int row = 7-(sq - col)/8;
+-	return (Vector2){(float)col,(float)row};
++	return Vector2{(float)col,(float)row};
+ }
+ 
+ Vector2 chessboard_pos(Vector2 abs_pos){
+@@ -432,7 +432,7 @@ void board_draw(void){
+ 			text =  "TIE";
+ 		}
+ 
+-		Vector2 position = (Vector2){corner.x + chessboardsize/2.0f, corner.y + chessboardsize/2.0f};
++		Vector2 position = Vector2{corner.x + chessboardsize/2.0f, corner.y + chessboardsize/2.0f};
+ 		
+ 		int f_size = 90;
+ 		draw_text(position, text, f_size);
+diff --git a/src/board.h b/src/board.h
+index ee43aa1..43a3724 100644
+--- a/src/board.h
++++ b/src/board.h
+@@ -4,7 +4,7 @@
+ #include "main.h"
+ #include <cstdint>
+ #include <cstring>
+-#include <unistd.h>
++#include <bit>
+ 
+ 
+ enum Square : int { 
+@@ -58,12 +58,12 @@ extern Move mv;
+ inline int lsb(uint64_t bb) { 
+ 	if(bb == 0)
+ 		return NO_SQ;//thecnically its -1 but i cant
+-	return __builtin_ctzll(bb); 
++	return std::countr_zero(bb); 
+ }
+ inline int msb(uint64_t bb) { 
+ 	if(bb == 0)
+ 		return NO_SQ;//this time its correct
+-	return 63 - __builtin_clzll(bb); //63 - leading 0s
++	return 63 - std::countl_zero(bb); //63 - leading 0s
+ }
+ inline int pop_lsb(uint64_t& bb) { 
+ 	int s = lsb(bb); 
+diff --git a/src/board_features.cpp b/src/board_features.cpp
+index 10536ef..90dc5e9 100644
+--- a/src/board_features.cpp
++++ b/src/board_features.cpp
+@@ -10,7 +10,7 @@ using namespace std;
+ 
+ uint8_t held_piece;// = EMPTY;//empty
+ int held_piece_sq;// = NO_SQ;
+-Vector2 st_arrow_pos = (Vector2){-1,-1};
++Vector2 st_arrow_pos = Vector2{-1,-1};
+ set<pair<Vector2,Vector2>>arrows;
+ float scale_arrow_width = 0.15f;
+ 
+@@ -67,7 +67,7 @@ void handle_turn(int sq){
+ 			red_squares = 0ULL;
+ 			arrows.clear();
+ 		}
+-		u_int64_t legal_moves = find_moves(currentp, current_legality, held_piece, held_piece_sq);
++		uint64_t legal_moves = find_moves(currentp, current_legality, held_piece, held_piece_sq);
+ 		bool legal_move = is_occ(legal_moves, sq);
+ 		
+ 		if(legal_move){//moves
+@@ -154,7 +154,7 @@ void handle_mouse(void){
+ 		}
+ 		
+ 			
+-        st_arrow_pos=(Vector2){-1,-1};
++        st_arrow_pos=Vector2{-1,-1};
+     }
+ 
+ 	
+diff --git a/src/buttons.cpp b/src/buttons.cpp
+index 90431f1..67acf1c 100644
+--- a/src/buttons.cpp
++++ b/src/buttons.cpp
+@@ -78,7 +78,7 @@ void buttons_init(void){
+     
+ 
+     fontsize = 50;
+-    uiFont = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
++    uiFont = LoadFontEx("Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
+ 
+     button_size.x = ScreenWidth/3.0f;
+     button_size.y = ScreenHeight/8.0f;
+@@ -104,7 +104,7 @@ void buttons_init(void){
+ 
+     //settings
+     button_pos.x = ScreenWidth*3.0f/4.0f - button_size.x/2.0f;
+-    uiFont = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-Bold.ttf", fontsize, NULL, 0);
++    uiFont = LoadFontEx("Assets/Fonts/Inter/static/Inter_28pt-Bold.ttf", fontsize, NULL, 0);
+ 
+     tmp.init(button_pos, button_size,"Playing as White", fontsize, uiFont, turn_button);
+     menu_buttons.push_back(tmp);
+@@ -212,8 +212,8 @@ Font text_font;
+ void game_buttons_init(void){
+ 
+ 	fontsize = 25;
+-    board_font = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
+-	text_font = LoadFontEx("../Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", 90, NULL, 0);
++    board_font = LoadFontEx("Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", fontsize, NULL, 0);
++	text_font = LoadFontEx("Assets/Fonts/Inter/static/Inter_28pt-ExtraBold.ttf", 90, NULL, 0);
+ 
+ 	Vector2 button_size;
+ 	button_size.x = ScreenWidth/6.0f;
+diff --git a/src/evaluation.cpp b/src/evaluation.cpp
+index 0964810..d4b7482 100644
+--- a/src/evaluation.cpp
++++ b/src/evaluation.cpp
+@@ -48,7 +48,7 @@ bool insufficient_material(const Position &state){
+ 	uint64_t N = state.pieces[0][KNIGHT] | state.pieces[1][KNIGHT];
+ 	uint64_t B = state.pieces[0][BISHOP] | state.pieces[1][BISHOP];
+ 
+-	int minors = __builtin_popcountll(N | B);
++	int minors = std::popcount(N | B);
+ 	if(minors <= 1) return true;
+ 
+ 	if(!N) return !((B & LIGHT) && (B & ~LIGHT)); 
+@@ -63,7 +63,7 @@ int check_endgame(const Legality& L, const std::vector<Move>& moves, const std::
+ 	//0 = non finisce, 1 = tie, 2 = checkmate per il colore opposto (!w_to_move)
+ 
+ 	if(moves.empty()){
+-		int n = __builtin_popcountll(L.checkers);
++		int n = std::popcount(L.checkers);
+ 		if(n==0)
+ 			return TIE;
+ 		else if(n!=0)//stalemate
+@@ -71,10 +71,10 @@ int check_endgame(const Legality& L, const std::vector<Move>& moves, const std::
+ 	}
+ 
+ 	int contam = 1;
+-	int cur_n = __builtin_popcountll(hist[hist.size()-1].all);
++	int cur_n = std::popcount(hist[hist.size()-1].all);
+ 
+ 	for(int i =0;i<hist.size()-1; i++){
+-		if(__builtin_popcountll(hist[i].all) != cur_n) 
++		if(std::popcount(hist[i].all) != cur_n) 
+ 			continue;
+ 		
+ 		if(same_pos(hist[i], hist[hist.size()-1])){
+@@ -98,18 +98,18 @@ static float mobility(const Position& s, bool c){//number of pseudo-legal moves
+ 	int nb = 0, r = 0, q=0;
+ 	
+ 	for(uint64_t b = s.pieces[c][KNIGHT]; b;) 
+-		nb += __builtin_popcountll(knight_att[pop_lsb(b)] & free);
++		nb += std::popcount(knight_att[pop_lsb(b)] & free);
+ 	
+ 	for(uint64_t b = s.pieces[c][BISHOP]; b;) 
+-		nb += __builtin_popcountll(bishop_attacks(s.all, pop_lsb(b)) & free);
++		nb += std::popcount(bishop_attacks(s.all, pop_lsb(b)) & free);
+ 	
+ 	for(uint64_t b = s.pieces[c][ROOK]; b;)
+-		r += __builtin_popcountll(rook_attacks(s.all, pop_lsb(b)) & free);
++		r += std::popcount(rook_attacks(s.all, pop_lsb(b)) & free);
+ 
+ 	for(uint64_t b = s.pieces[c][QUEEN]; b;){
+ 		int sq = pop_lsb(b);
+-		q += __builtin_popcountll(rook_attacks(s.all, sq) & free);
+-		q += __builtin_popcountll(bishop_attacks(s.all, sq) & free);
++		q += std::popcount(rook_attacks(s.all, sq) & free);
++		q += std::popcount(bishop_attacks(s.all, sq) & free);
+ 	}
+ 	const float nb_mval = 0.03, r_mval = 0.02f, q_mval = 0.02f;
+ 
+@@ -297,21 +297,21 @@ float evaluate_pos(Position& state){
+ 			}
+ 		}
+ 	}
+-	int npieces = __builtin_popcountll(state.all);
++	int npieces = std::popcount(state.all);
+ 	float ris = (mg*(float)npieces + eg*(float)(max_npieces - npieces)) / (float)max_npieces;//media pesata una volta sola
+ 
+ 	//doubled pawns
+ 	for(int i=0;i<8;i++){
+-		ris+=((float)std::max(0,__builtin_popcountll(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
+-		ris-=((float)std::max(0, __builtin_popcountll(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
++		ris+=((float)std::max(0,std::popcount(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
++		ris-=((float)std::max(0, std::popcount(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
+ 	}
+ 
+ 	//bonus for developing pieces
+ 	const uint64_t HOME_W = (1ULL<<1)|(1ULL<<2)|(1ULL<<5)|(1ULL<<6);//b1 c1 f1 g1
+ 	const uint64_t HOME_B = (1ULL<<57)|(1ULL<<58)|(1ULL<<61)|(1ULL<<62);//b8 c8 f8 g8
+ 
+-	int home_w = __builtin_popcountll((state.pieces[1][KNIGHT] | state.pieces[1][BISHOP]) & HOME_W);
+-	int home_b = __builtin_popcountll((state.pieces[0][KNIGHT] | state.pieces[0][BISHOP]) & HOME_B);
++	int home_w = std::popcount((state.pieces[1][KNIGHT] | state.pieces[1][BISHOP]) & HOME_W);
++	int home_b = std::popcount((state.pieces[0][KNIGHT] | state.pieces[0][BISHOP]) & HOME_B);
+ 	ris -= 0.10f * (home_w - home_b) * (float)npieces / (float)max_npieces;
+ 
+ 	//bonus for having more moves
+@@ -319,7 +319,7 @@ float evaluate_pos(Position& state){
+ 
+ 	float mat = 0.0f;//material value
+ 	for(int p=PAWN; p<=QUEEN; p++)
+-		mat += piece_value[p]*(float)(__builtin_popcountll(state.pieces[1][p]) - __builtin_popcountll(state.pieces[0][p]));
++		mat += piece_value[p]*(float)(std::popcount(state.pieces[1][p]) - std::popcount(state.pieces[0][p]));
+ 
+ 	if(npieces<=14 && fabs(mat)>1.5){
+ 
+diff --git a/src/game_main.cpp b/src/game_main.cpp
+index a489b9e..eb93c53 100644
+--- a/src/game_main.cpp
++++ b/src/game_main.cpp
+@@ -39,7 +39,7 @@ void game_drawer(){
+ 	
+ 	DrawTextureEx(
+         logo,
+-        (Vector2){corner.y - (float)squaresize/4.0f,corner.y - (float)squaresize/4.0f},
++        Vector2{corner.y - (float)squaresize/4.0f,corner.y - (float)squaresize/4.0f},
+         0,
+         logoingscale,
+         WHITE
+diff --git a/src/main.cpp b/src/main.cpp
+index c559fef..ff1f0e7 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -34,8 +34,8 @@ void init(void){
+     event_handler = menu_event_handler;
+     screen_drawer = menu_drawer;
+ 
+-    cursor_base = LoadTexture("../Assets/images/CursorBase.png");
+-	cursor_hold = LoadTexture("../Assets/images/CursorHolding.png");
++    cursor_base = LoadTexture("Assets/images/CursorBase.png");
++	cursor_hold = LoadTexture("Assets/images/CursorHolding.png");
+ 
+     menu_init();
+     game_init();
+@@ -95,6 +95,7 @@ int main(void)
+ {
+     //inizializzo la finestra
+     InitWindow(ScreenWidth, ScreenHeight, "Chess Engine - Bozzini Roberto");
++    ChangeDirectory(GetApplicationDirectory()); // Assets/ accanto all eseguibile
+     InitAudioDevice();
+     SetTargetFPS(60);
+     SetExitKey(KEY_NULL);
+diff --git a/src/menu_main.cpp b/src/menu_main.cpp
+index 565dc7b..35e4ef6 100644
+--- a/src/menu_main.cpp
++++ b/src/menu_main.cpp
+@@ -23,8 +23,8 @@ void menu_init(void){
+     //carica le texture, font, ecc della sezione menu
+     //inizializza la sezione menu
+     
+-	background = LoadTexture("../Assets/images/background.png");
+-	logo = LoadTexture("../Assets/images/LOGO.png");
++	background = LoadTexture("Assets/images/background.png");
++	logo = LoadTexture("Assets/images/LOGO.png");
+ 	
+ 	scaleX = (float)GetScreenWidth() / background.width;
+ 	scaleY = (float)GetScreenHeight() / background.height;
+@@ -68,7 +68,7 @@ void menu_drawer(void){
+ 	
+ 	DrawTextureEx(
+ 		background,
+-		(Vector2){0, 0},
++		Vector2{0, 0},
+ 		0,
+ 		maxscale,
+ 		LIGHTGRAY
+diff --git a/src/pieces.cpp b/src/pieces.cpp
+index 7cc2ac0..b929b2a 100644
+--- a/src/pieces.cpp
++++ b/src/pieces.cpp
+@@ -9,19 +9,19 @@ float piece_value[7] = {1.0f,3.0f,3.2f,5.0f,9.0f,1500.0f,0.0f};
+ float scalepiece = 0.3f;
+ 
+ void load_pieces_textures(void){
+-    texall[0][0] = LoadTexture("../Assets/images/textures/bP.png");
+-	texall[0][1] = LoadTexture("../Assets/images/textures/bN.png");
+-	texall[0][2] = LoadTexture("../Assets/images/textures/bB.png");
+-	texall[0][3] = LoadTexture("../Assets/images/textures/bR.png");
+-	texall[0][4] = LoadTexture("../Assets/images/textures/bQ.png");
+-	texall[0][5] = LoadTexture("../Assets/images/textures/bK.png");
++    texall[0][0] = LoadTexture("Assets/images/textures/bP.png");
++	texall[0][1] = LoadTexture("Assets/images/textures/bN.png");
++	texall[0][2] = LoadTexture("Assets/images/textures/bB.png");
++	texall[0][3] = LoadTexture("Assets/images/textures/bR.png");
++	texall[0][4] = LoadTexture("Assets/images/textures/bQ.png");
++	texall[0][5] = LoadTexture("Assets/images/textures/bK.png");
+ 	
+-	texall[1][0] = LoadTexture("../Assets/images/textures/wP.png");
+-	texall[1][1] = LoadTexture("../Assets/images/textures/wN.png");
+-	texall[1][2] = LoadTexture("../Assets/images/textures/wB.png");
+-	texall[1][3] = LoadTexture("../Assets/images/textures/wR.png");
+-	texall[1][4] = LoadTexture("../Assets/images/textures/wQ.png");
+-	texall[1][5] = LoadTexture("../Assets/images/textures/wK.png");
++	texall[1][0] = LoadTexture("Assets/images/textures/wP.png");
++	texall[1][1] = LoadTexture("Assets/images/textures/wN.png");
++	texall[1][2] = LoadTexture("Assets/images/textures/wB.png");
++	texall[1][3] = LoadTexture("Assets/images/textures/wR.png");
++	texall[1][4] = LoadTexture("Assets/images/textures/wQ.png");
++	texall[1][5] = LoadTexture("Assets/images/textures/wK.png");
+ }
+ 
+ uint64_t pawn_mv[2][64], pawn_att[2][64], knight_att[64], king_att[64], ray[8][64]; //attack tables
+@@ -33,7 +33,7 @@ uint64_t between[64][64], line[64][64];//between: squares within the line a-b, l
+ 
+ static void add_if_in(uint64_t& bb, int col, int row){
+ 	//if(row<0 || row>=8 || col<0 || col>=8)return;
+-	Vector2 pos = (Vector2){(float)col,(float)row};
++	Vector2 pos = Vector2{(float)col,(float)row};
+ 	if(!in_board(pos))return;
+ 
+ 	int sq = coord_to_sq(pos);
+@@ -81,7 +81,7 @@ void att_tables_init(void){
+ 		auto [ac,ar] = sq_to_coord(a);
+ 		for(int dir=E; dir<=SW; dir++){
+ 			uint64_t acc = 0;
+-			Vector2 pos = Vector2Add((Vector2){ac,ar}, directions[dir]);
++			Vector2 pos = Vector2Add(Vector2{ac,ar}, directions[dir]);
+ 			while(in_board(pos)){
+ 				int b = coord_to_sq(pos);
+ 				between[a][b] = acc;
+@@ -148,7 +148,7 @@ Legality legality(const Position &state){
+ 			ris.pinned |= blockers;
+ 		}
+ 	}
+-	int n = __builtin_popcountll(ris.checkers);
++	int n = std::popcount(ris.checkers);
+ 	ris.check_mask = (n==0) ? ~0ULL //no checkers
+ 	             : (n==1) ? (ris.checkers | between[ris.ksq][lsb(ris.checkers)]) //1 checker: can block
+ 	             : 0ULL; //multiple checks: have to move
+@@ -177,9 +177,9 @@ uint64_t find_moves(const Position &state, const Legality &L, uint8_t piece, int
+ 			col =tmp.x; row = tmp.y;
+ 			int nsq1, nsq2; 
+ 			row = (turn)? row-1:row+1;
+-			nsq1 = coord_to_sq((Vector2){col,row});
++			nsq1 = coord_to_sq(Vector2{col,row});
+ 			row = (turn)? row-1:row+1;
+-			nsq2 = coord_to_sq((Vector2){col,row});
++			nsq2 = coord_to_sq(Vector2{col,row});
+ 
+ 			if(is_occ(state.all, nsq1) && is_occ(moves_table, nsq2)){
+ 				//devo rimediare
+diff --git a/src/search.cpp b/src/search.cpp
+index 8e27457..6b8c98c 100644
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -16,7 +16,7 @@ std::atomic<bool> bot_ready;
+ Move bot_move;
+ const int max_npieces=32;
+ 
+-std::chrono::_V2::steady_clock::time_point t0;
++std::chrono::steady_clock::time_point t0;
+ 
+ constexpr float INF = 1.0e8 + 7;
+ constexpr float MATE = 1.0e6 + 7;
+@@ -316,7 +316,7 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
+ 
+ 	std::vector<Move>eq_moves;
+ 	//to make some random moves
+-	int npieces = __builtin_popcountll(state.all);
++	int npieces = std::popcount(state.all);
+ 	
+ 	const float eps = 0.03f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
+ 	

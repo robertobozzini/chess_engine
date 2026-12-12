@@ -39,7 +39,7 @@ void game_drawer(){
 	
 	DrawTextureEx(
         logo,
-        (Vector2){corner.y - (float)squaresize/4.0f,corner.y - (float)squaresize/4.0f},
+        Vector2{corner.y - (float)squaresize/4.0f,corner.y - (float)squaresize/4.0f},
         0,
         logoingscale,
         WHITE

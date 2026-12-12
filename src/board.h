@@ -4,7 +4,7 @@
 #include "main.h"
 #include <cstdint>
 #include <cstring>
-#include <unistd.h>
+
 
 
 enum Square : int { 
@@ -58,12 +58,12 @@ extern Move mv;
 inline int lsb(uint64_t bb) { 
 	if(bb == 0)
 		return NO_SQ;//thecnically its -1 but i cant
-	return __builtin_ctzll(bb); 
+	return std::__countl_zero(bb); 
 }
 inline int msb(uint64_t bb) { 
 	if(bb == 0)
 		return NO_SQ;//this time its correct
-	return 63 - __builtin_clzll(bb); //63 - leading 0s
+	return 63 - std::__countl_zero(bb);  //63 - leading 0s
 }
 inline int pop_lsb(uint64_t& bb) { 
 	int s = lsb(bb); 
