@@ -1,6 +1,5 @@
 #include "pieces.h"
 #include "board.h"
-#include "game_main.h"
 #include "menu_main.h"
 #include "board_features.h"
 
@@ -31,8 +30,6 @@ Vector2 directions[8]={{+1,0},{-1,0},{0,-1},{0,+1},{+1,-1},{-1,-1},{+1,+1},{-1,+
 static const int opp[8] = {1,0,3,2,7,6,5,4};//opp[E] = W
 
 uint64_t between[64][64], line[64][64];//between: squares within the line a-b, line: the whole line
-
-uint64_t poss_moves;
 
 static void add_if_in(uint64_t& bb, int col, int row){
 	//if(row<0 || row>=8 || col<0 || col>=8)return;

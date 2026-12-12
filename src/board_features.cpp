@@ -2,9 +2,7 @@
 #include "board.h"
 #include "pieces.h"
 #include "menu_main.h"
-#include "board_features.h"
 #include "evaluation.h"
-#include "buttons.h"
 #include "search.h"
 
 

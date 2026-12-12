@@ -1,7 +1,6 @@
 #include "evaluation.h"
 #include "board.h"
 #include "pieces.h"
-#include "board_features.h"
 #include "menu_main.h"
 #include "search.h"
 #include <chrono>
@@ -354,7 +353,7 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 		if(measure_dt){
 			double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 			long long moves_s = 1000*nmoves/(ms);
-			maxnmoves = max(moves_s, maxnmoves);
+			maxnmoves = std::max(moves_s, maxnmoves);
 			std::cout << "bot: " << ms << " ms, " << nmoves<<" nodes, "<<moves_s<<" nodes/s, max:"<<maxnmoves<<std::endl;
 		}
 

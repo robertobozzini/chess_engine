@@ -1,12 +1,9 @@
 #include "evaluation.h"
 #include "board.h"
 #include "pieces.h"
-#include "board_features.h"
-#include "menu_main.h"
 #include <string>
 #include <math.h>
 #include <sstream>
-#include <iomanip>
 #include<array>
 
 float eval_val = 0.0f;

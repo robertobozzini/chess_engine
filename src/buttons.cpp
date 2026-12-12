@@ -4,11 +4,6 @@
 #include "board_features.h"
 #include "board.h"
 #include "pieces.h"
-#include "menu_main.h"
-#include "board_features.h"
-#include "evaluation.h"
-#include "buttons.h"
-#include "buttons_specifics.h"
 #include "search.h"
 
 using namespace std;
