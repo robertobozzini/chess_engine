@@ -13,14 +13,13 @@ A chess game and engine written from scratch in **C++** with [raylib](https://ww
 - Legal move hints, check highlight, arrows and square marking
 - Take back, rematch, move sounds
 - Castling, en passant, promotion with piece choice
-- Checkmate, stalemate, threefold repetition and insufficient material
+- Checkmate, stalemate, threefold repetition, insufficient material and 50 move rule
 
 ## Under the hood
 
 **Board and move generation**
 - Bitboard position representation
 - Fully legal move generation, using check and pin masks
-- Move counts (perft) match the reference values on four standard test positions
 
 **Search**
 - Minimax with alpha-beta pruning
@@ -105,7 +104,7 @@ Pretty much done, although i might add some other things, such as:
 
 - Passed pawn evaluation
 - Opening book
-- 50-move rule
+- Improvements for the end game: possible longer max depth with fewer pieces on board
 - Null move pruning and late move reductions
 
 ## Credits and license

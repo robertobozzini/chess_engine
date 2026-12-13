@@ -29,7 +29,7 @@ long long maxnmoves=1138640;//best performance nodes/s i measured in my games un
 constexpr int TT_BITS = 22;//(2^20 * 16) B * 4 = 16*4 MB = 64 MB
 constexpr uint64_t TT_MASK = (1ULL<<TT_BITS)-1;//22 bit piu piccoli della chiave (da 0 a 121)
 
-static TTEntry tt[1ULL<<TT_BITS];//TRANSITION TABLE
+TTEntry tt[1ULL<<TT_BITS];//TRANSITION TABLE
 
 uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
 
