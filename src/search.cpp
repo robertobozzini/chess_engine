@@ -280,6 +280,7 @@ void eval_asyinc(Position& state){
 	std::thread([state, id, hist=record]() mutable{
 		float alpha = -INF;
 		float beta = INF;
+		hist.pop_back();
 		float r = try_moves(0, state, emptymv, hist, alpha, beta, id);
 		if(id == search_gen)target_eval_val = r;
 		//std::cout<<" eval: "<<id<<" - "<< search_gen<< " - ris: "<<r<<std::endl;

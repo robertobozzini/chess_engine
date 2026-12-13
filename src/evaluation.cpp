@@ -89,7 +89,7 @@ int check_endgame(const Legality& L, const std::vector<Move>& moves, const std::
 	if(insufficient_material(hist[hist.size()-1]))
 		return TIE;
 
-	if(hist[hist.size()-1].nmoves_50mv_rule>=100)
+	if(hist[hist.size()-1].nmoves_50mv_rule>=100)//100 ply = 50 moves each
 		return TIE;
 
 	return NO_ENDG;

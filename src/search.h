@@ -21,11 +21,6 @@ struct TTEntry{
 };
 enum{ TT_EXACT, TT_LOWER, TT_UPPER };
 
-extern constexpr int TT_BITS = 22;//(2^20 * 16) B * 4 = 16*4 MB = 64 MB
-extern constexpr uint64_t TT_MASK = (1ULL<<TT_BITS)-1;//22 bit piu piccoli della chiave (da 0 a 121)
-
-extern TTEntry tt[1ULL<<TT_BITS];
-
 extern uint64_t zob_piece[2][6][64], zob_castle[16], zob_ep[8], zob_side;
 void zobrist_init();
 uint64_t zob_key(const Position&);

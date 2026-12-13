@@ -26,7 +26,7 @@ void game_init(){
 }
 
 bool game_event_handler(){
-    if(IsKeyPressed(KEY_ESCAPE) || handle_features()){
+    if(IsKeyPressed(KEY_ESCAPE) || handle_game()){
         menu_section = 0;
         search_gen++;
         return true;

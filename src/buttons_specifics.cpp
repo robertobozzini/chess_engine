@@ -73,10 +73,10 @@ void take_back_move(void){
 			
 		if(record.size() == 1){
 			//starting position
-			search_gen = 0;
+			search_gen++;
 			eval_val = 0.0f;
 			target_eval_val = 0.0f;
-			return;
+			break;
 		}
 		record.pop_back();
 		currentp = record[record.size()-1];

@@ -17,7 +17,7 @@ void move_audio_play(const Move &move, bool ischeck, bool ended){
         PlaySound(s_end);
     else if(ischeck)
         PlaySound(s_check);
-    else if(move.flag==CAPTURE)
+    else if(move.flag==CAPTURE || move.flag==EN_PASSANT)
         PlaySound(s_capt);
     else if(move.flag==CASTLE)
         PlaySound(s_cast);

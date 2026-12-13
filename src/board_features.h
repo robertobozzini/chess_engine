@@ -14,6 +14,7 @@ extern uint64_t red_squares;
 
 extern bool firstmove;
 void handle_mouse(void);
-bool handle_features(void);
+void handle_features(Vector2 board_pos, int sq);
+bool handle_game(void);
 void draw_features(void);
 #endif // BOARD_FEATURES_H

@@ -172,12 +172,15 @@ uint64_t find_moves(const Position &state, const Legality &L, uint8_t piece, int
 		case PAWN:{
 			moves_table =pawn_mv[turn][sq]&~state.all;//non deve essere occupato da nessuno
 			
-			Vector2 tmp = sq_to_coord(sq);//check per evitare che pedina salti pezzo in mezzo
-			float col,row;
-			col =tmp.x; row = tmp.y;
+			auto [col,row] = sq_to_coord(sq);//check per evitare che pedina salti pezzo in mezzo
+			// float col,row;
+			// col =tmp.x; 
+			// row = tmp.y;
 			int nsq1, nsq2; 
+
 			row = (turn)? row-1:row+1;
 			nsq1 = coord_to_sq(Vector2{col,row});
+
 			row = (turn)? row-1:row+1;
 			nsq2 = coord_to_sq(Vector2{col,row});
 

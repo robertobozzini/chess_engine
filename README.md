@@ -102,6 +102,8 @@ Audio is off by default. Turn it on in the settings screen.
 
 Pretty much done, although i might add some other things, such as:
 
+- Better Layout: cleaner division of interface-engine & others
+- Iterative Deepening (to limit the time to search)
 - Passed pawn evaluation
 - Opening book
 - Improvements for the end game: possible longer max depth with fewer pieces on board

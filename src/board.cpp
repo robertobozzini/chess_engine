@@ -167,7 +167,7 @@ void board_reset(void){
 	lobby_button.state = 0;
 	restart_button.state = 0;
 	
-	search_gen = 0;
+	search_gen++;
 	target_eval_val = 0.0f;
 	eval_val = 0.0f;
 

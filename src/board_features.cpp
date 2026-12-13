@@ -24,13 +24,14 @@ void handle_turn(int sq){
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
 	bot_turn = bot_turn || settings[ONLYBOT];
 
-	if(bot_turn)//bots turn
-	{
-		if(firstmove)//first move
+	if(bot_turn){
+		if(firstmove){
 			bot_asyinc(currentp, current_legality);
-		firstmove = 0;
+			firstmove = 0;
+		}
 		return;
 	}
+
 
 	if(choosing){
 		//gestisco
@@ -97,13 +98,7 @@ void handle_mouse(void){
 	if(bot_ready){
 		change_turn(bot_move);
 	}
-	if(settings[ONLYBOT]){
-		if(firstmove){
-			bot_asyinc(currentp, current_legality);
-			firstmove = 0;
-		}
-		return;
-	}
+	
 
     if(!on_board(mouse_position)){
 
@@ -127,7 +122,14 @@ void handle_mouse(void){
 	int sq = coord_to_sq(board_pos);
 
 
-	//arrows
+	handle_features(board_pos, sq);
+
+	handle_turn(sq);
+
+}
+
+void handle_features(Vector2 board_pos, int sq){
+
 	if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
 		arrows.clear();
 		red_squares=0ULL;
@@ -157,16 +159,10 @@ void handle_mouse(void){
         st_arrow_pos=Vector2{-1,-1};
     }
 
-	
-	handle_turn(sq);
-
-
-    
-
 }
 
-bool handle_features(void){
 
+bool handle_game(void){
 	handle_mouse();
 
 	return lobby_button.state;
