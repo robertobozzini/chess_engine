@@ -305,8 +305,8 @@ float evaluate_pos(Position& state){
 
 	//doubled pawns
 	for(int i=0;i<8;i++){
-		ris+=((float)std::max(0,std::popcount(state.pieces[0][PAWN]&between[i][i+56]))-1)*0.07f;
-		ris-=((float)std::max(0, std::popcount(state.pieces[1][PAWN]&between[i][i+56]))-1)*0.07f;
+		ris+=((float)std::max(0,std::popcount(state.pieces[0][PAWN]&between[i][i+56])-1))*0.07f;
+		ris-=((float)std::max(0, std::popcount(state.pieces[1][PAWN]&between[i][i+56])-1))*0.07f;
 	}
 
 	//bonus for developing pieces

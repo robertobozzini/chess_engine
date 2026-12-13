@@ -80,11 +80,14 @@ void take_back_move(void){
 
     //se stai giocando con bot: se è il tuo turno torni indietro di 2 mosse, 
     //se è ancora il turno del bot allora lo fai di 1
-    bool bot_turn=is_bot_turn();
+    //bool bot_turn=is_bot_turn();
 
-	int rep = (!bot_turn && settings[BOT])?2:1;
-    if(currentp.end_game != NO_ENDG)
-        rep = 1;
+	int rep = (!is_bot_turn() && settings[BOT])?2:1;
+
+    //se è finita, stettings[BOT] || settings[ONLYBOT] e bot_turn
+    if(currentp.end_game!=NO_ENDG)
+        rep=2;
+    //a fine game resta il turno di chi non ha fatto la mossa: se è checkmate o stalemate è di chi l'ha subita
 	for(int i=0;i<rep && record.size()>1;i++){
 		record.pop_back();
 	}
@@ -93,7 +96,7 @@ void take_back_move(void){
     current_legality = legality(currentp);
 
 
-	if(bot_turn){
+	if(is_bot_turn()){
 		bot_asyinc(currentp, current_legality);
 	}
 	else if(settings[EVAL]){

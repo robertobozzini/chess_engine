@@ -18,13 +18,13 @@ std::atomic<bool> bot_ready;
 Move bot_move;
 const int max_npieces=32;
 
-std::chrono::_V2::steady_clock::time_point t0;
+std::chrono::steady_clock::time_point t0;
 
 constexpr float INF = 1.0e8 + 7;
 constexpr float MATE = 1.0e6 + 7;
 
 long long nmoves = 0;//counter for nodes visited
-long long maxnmoves=1138640;//best performance nodes/s i measured in my games until now
+long long maxnmoves=1364599;//best performance nodes/s i measured in my games until now
 
 constexpr int TT_BITS = 22;//(2^20 * 16) B * 4 = 16*4 MB = 64 MB
 constexpr uint64_t TT_MASK = (1ULL<<TT_BITS)-1;//22 bit piu piccoli della chiave (da 0 a 121)
@@ -106,7 +106,7 @@ void sort_moves(std::vector<Move>& moves, bool white, bool order_quiets){
 float try_moves(int depth, Position state, const Move &mv, std::vector<Position>& hist, float alpha, float beta, int id, int check_rep=0, bool evasion = false){
 	bool only_captures = depth>=max_depth;
 
-	bool toskip = mv.flag!=CAPTURE && mv.flag != NO_MOVE;
+	//bool toskip = mv.flag!=CAPTURE && mv.flag != NO_MOVE;
 	
 	if(id!=search_gen)
 		return 0.0f;
@@ -118,12 +118,16 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		apply_move(state, mv);
 
 	bool ischeck=0;
+
 	if(only_captures)
 		ischeck = (bool)attackers(state, lsb(state.pieces[state.w_to_move][KING]), !state.w_to_move, state.all);//bitboard degli attaccanti
-	toskip = toskip && !ischeck && !evasion;//se non è nessuna delle tre (scacco, no move o capture) allora skippa
-
-	if(only_captures && toskip)
+	
+	//toskip = toskip && !ischeck && !evasion;//se non è nessuna delle tre (scacco, no move o capture) allora skippa
+	if(depth >= 63) 
 		return evaluate_pos(state);
+
+	//if((only_captures && toskip)|| depth>=63)
+	//	return evaluate_pos(state);
 	
 
 	Legality hypot_legality = legality(state);//hypotethical
@@ -192,7 +196,7 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 			std::rotate(moves.begin(), it, it+1);//fa scalare tutto in modulo praticamente: it va a inizio e basta
 	}
 
-	if(only_captures){ //quiescenza (rinuncio a catture)
+	if(only_captures && !hypot_legality.checkers){ //quiescenza (rinuncio a catture)
 		ris = evaluate_pos(state);
 
 		if(state.w_to_move) 
@@ -212,9 +216,9 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 	for(Move& move: moves){
 		if(id != search_gen)
 			break;//stop searching
-		
+
 		skip = limited_check_rep && check_rep>=max_check_rep;
-		if(only_captures && ((move.flag!=CAPTURE && !ext) || skip))//se sono gia a max_depth e non è cattura ignoro
+		if(only_captures && ((move.captured==EMPTY && move.promo==EMPTY && !ext) || skip))//se sono gia a max_depth e non è cattura ignoro
 		 	continue;
 		
 		checked = 1;
@@ -342,9 +346,9 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 			eq_moves.push_back(move);
 
 		if(state.w_to_move) 
-			alpha = std::max(alpha, best - eps);
+			alpha = std::max(alpha, best - eps - 0.001f);
 		else 
-			beta = std::min(beta, best + eps);
+			beta = std::min(beta, best + eps + 0.001f);
 	}
 
 	if(id == search_gen){

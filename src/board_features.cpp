@@ -96,6 +96,7 @@ void handle_mouse(void){
 	game_buttons_handler();
 
 	if(currentp.end_game != NO_ENDG){
+		//std::cout<<"turn: "<<currentp.w_to_move<<std::endl;
 		return;
 	}
 
@@ -114,6 +115,13 @@ void handle_mouse(void){
 		if(IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)){
 			arrows.clear();
 			red_squares = 0ULL;
+		}
+
+		if(is_bot_turn() && firstmove){
+			
+			bot_asyinc(currentp, current_legality);
+			firstmove = 0;
+
 		}
 		return;
 	}

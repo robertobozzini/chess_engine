@@ -182,7 +182,7 @@ uint64_t find_moves(const Position &state, const Legality &L, uint8_t piece, int
 			row = (turn)? row-1:row+1;
 			nsq2 = coord_to_sq(Vector2{col,row});
 
-			if(is_occ(state.all, nsq1) && is_occ(moves_table, nsq2)){
+			if(nsq2>=0 && nsq2<64 && is_occ(state.all, nsq1) && is_occ(moves_table, nsq2)){
 				//devo rimediare
 				moves_table &= ~(1ULL<<nsq2);
 			}

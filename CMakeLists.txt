@@ -22,5 +22,9 @@ file(GLOB SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_executable(chess ${SOURCES})
 target_link_libraries(chess PRIVATE raylib Threads::Threads)
 
+if(MINGW)
+    target_link_options(chess PRIVATE -static)
+endif()
 # eseguibile nella root, accanto ad Assets/ ($<1:...> evita la sottocartella Release/ di Visual Studio)
 set_target_properties(chess PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_SOURCE_DIR}>")
+
