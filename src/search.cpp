@@ -238,16 +238,17 @@ float try_moves(int depth, Position state, const Move &mv, std::vector<Position>
 		if(alpha>=beta)
 			break;
 	}
-
+	hist.pop_back();
+	
 	if(id!=search_gen){
-		hist.pop_back();
+		//hist.pop_back();
 		return 0.0f;
 	}
 
 	if(!checked)
 		ris = evaluate_pos(state);
 
-	hist.pop_back();
+	
 
 	if(checked && !only_captures){
 		//encode data
@@ -320,7 +321,7 @@ void do_best_move(const Position& state,const Legality& leg, std::vector<Positio
 
 	std::vector<Move>eq_moves;
 	//to make some random moves
-	int npieces = std::__popcount(state.all);
+	int npieces = std::popcount(state.all);
 	
 	const float eps = 0.03f*(2.0f*gamestate_val-((float)npieces/(float)max_npieces)*gamestate_val) ;//devo fare in base a stadio del gioco: a fine game hai un eps leggermente piu grande(?).
 	

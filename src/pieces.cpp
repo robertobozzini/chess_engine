@@ -148,7 +148,7 @@ Legality legality(const Position &state){
 			ris.pinned |= blockers;
 		}
 	}
-	int n = std::__popcount(ris.checkers);
+	int n = std::popcount(ris.checkers);
 	ris.check_mask = (n==0) ? ~0ULL //no checkers
 	             : (n==1) ? (ris.checkers | between[ris.ksq][lsb(ris.checkers)]) //1 checker: can block
 	             : 0ULL; //multiple checks: have to move
@@ -173,9 +173,7 @@ uint64_t find_moves(const Position &state, const Legality &L, uint8_t piece, int
 			moves_table =pawn_mv[turn][sq]&~state.all;//non deve essere occupato da nessuno
 			
 			auto [col,row] = sq_to_coord(sq);//check per evitare che pedina salti pezzo in mezzo
-			// float col,row;
-			// col =tmp.x; 
-			// row = tmp.y;
+
 			int nsq1, nsq2; 
 
 			row = (turn)? row-1:row+1;

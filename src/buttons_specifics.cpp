@@ -5,6 +5,7 @@
 #include "evaluation.h"
 #include "buttons.h"
 #include "search.h"
+#include "board_features.h"
 
 using namespace std;
 
@@ -68,27 +69,32 @@ void audio_button(void){ //=4
 void take_back_move(void){
 	//gestisco anche legality
 	take_back_button.state = 0;
-	int rep = (settings[BOT])?2:1;
-	for(int i=0;i<rep;i++){
-			
-		if(record.size() == 1){
-			//starting position
-			search_gen++;
-			eval_val = 0.0f;
-			target_eval_val = 0.0f;
-			break;
-		}
+    search_gen++;
+    choosing=0;
+    held_piece = EMPTY;
+    held_piece_sq = NO_SQ;
+    arrows.clear();
+    red_squares = 0ULL;
+    eval_val = 0.0f;
+	target_eval_val = 0.0f;
+
+    //se stai giocando con bot: se è il tuo turno torni indietro di 2 mosse, 
+    //se è ancora il turno del bot allora lo fai di 1
+    bool bot_turn=is_bot_turn();
+
+	int rep = (!bot_turn && settings[BOT])?2:1;
+    if(currentp.end_game != NO_ENDG)
+        rep = 1;
+	for(int i=0;i<rep && record.size()>1;i++){
 		record.pop_back();
-		currentp = record[record.size()-1];
-		current_legality = legality(currentp);
 	}
 
-	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
-	bot_turn = bot_turn || settings[ONLYBOT];
+    currentp = record[record.size()-1];
+    current_legality = legality(currentp);
+
 
 	if(bot_turn){
 		bot_asyinc(currentp, current_legality);
-
 	}
 	else if(settings[EVAL]){
 		eval_asyinc(currentp);

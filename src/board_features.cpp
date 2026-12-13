@@ -19,12 +19,16 @@ uint64_t red_squares;
 
 bool firstmove;
 
-void handle_turn(int sq){
-
+bool is_bot_turn(void){
 	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
 	bot_turn = bot_turn || settings[ONLYBOT];
+	return bot_turn;
+}
 
-	if(bot_turn){
+void handle_turn(int sq){
+
+
+	if(is_bot_turn()){
 		if(firstmove){
 			bot_asyinc(currentp, current_legality);
 			firstmove = 0;

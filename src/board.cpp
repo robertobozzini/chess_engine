@@ -309,14 +309,12 @@ void change_turn(const Move &new_move){
 		move_audio_play(new_move, current_legality.checkers != 0, currentp.end_game != NO_ENDG);
 
 
-	bool bot_turn = (currentp.w_to_move == !settings[TURN]) && settings[BOT];
-	bot_turn = bot_turn || settings[ONLYBOT];
 
 	bot_ready = 0;
 	bot_move = emptymv;
 
 	firstmove = 0;
-	if(bot_turn){
+	if(is_bot_turn()){
 		bot_asyinc(currentp, current_legality);
 	}
 	else if(settings[EVAL]){
